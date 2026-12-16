@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI YKS EĞİTİM KOÇU - PRO (v7 Modern Dark Edition)</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        yks: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            cardAlt: '#263349',
+                            primary: '#6c63ff',
+                            primaryDark: '#4f46e5',
+                            blue: '#38bdf8',
+                            orange: '#fb923c',
+                            red: '#f43f5e',
+                            teal: '#2dd4bf',
+                            pink: '#f472b6',
+                            text: '#f8fafc',
+                            muted: '#94a3b8',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        .chat-bubble-me {
+            background-color: #4f46e5;
+            border-radius: 16px 16px 4px 16px;
+        }
+        .chat-bubble-coach {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px 16px 16px 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-yks-bg text-yks-text selection:bg-yks-primary selection:text-white">
+
+    <!-- AUTH / GİRİŞ & KAYIT EKRANI -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-yks-bg">
+        <div class="w-full max-w-md space-y-6">
+            <div class="text-center space-y-1.5">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-yks-primary to-yks-primaryDark shadow-lg shadow-yks-primary/25 text-2xl mb-1">
+                    🎓
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-yks-text">AI YKS EĞİTİM KOÇU <span class="text-yks-primary">v7</span></h1>
+                <p class="text-xs text-yks-muted">TYT & AYT Takip • Açıklanabilir Önceliklendirme • Akıllı Koç</p>
+            </div>
+
+            <div class="bg-yks-card border border-yks-border rounded-2xl p-6 shadow-2xl space-y-5">
+                <!-- Giriş / Kayıt Modu -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-yks-bg border border-yks-border">
+                    <button type="button" id="mode-login-btn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition bg-yks-primaryDark text-white">
+                        Giriş Yap
+                    </button>
+                    <button type="button" id="mode-register-btn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold transition text-yks-muted hover:text-white">
+                        Yeni Kayıt
+                    </button>
+                </div>
+
+                <!-- 3 Rol Seçeneği: Öğrenci, Mezun, Öğretmen -->
+                <div>
+                    <label class="block text-xs font-semibold text-yks-muted mb-2">Hesap Türü Seçin</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-role="ogrenci" onclick="selectRole('ogrenci')" class="role-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-yks-primary/15 border-yks-primary text-white">
+                            <span>🎒</span>
+                            <span>Öğrenci</span>
+                        </button>
+                        <button type="button" data-role="mezun" onclick="selectRole('mezun')" class="role-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-yks-bg border-yks-border text-yks-muted hover:text-white">
+                            <span>🎓</span>
+                            <span>Mezun</span>
+                        </button>
+                        <button type="button" data-role="ogretmen" onclick="selectRole('ogretmen')" class="role-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-yks-bg border-yks-border text-yks-muted hover:text-white">
+                            <span>👨‍🏫</span>
+                            <span>Öğretmen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Alanları -->
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <div id="register-name-group" class="hidden">
+                        <label class="block text-xs font-semibold text-yks-muted mb-1">Ad Soyad</label>
+                        <input type="text" id="auth-fullname" placeholder="Örn: Deniz Kaya" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-yks-muted mb-1">Kullanıcı Adı</label>
+                        <input type="text" id="auth-username" required placeholder="kullanici_adi" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-yks-muted mb-1">Şifre</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                    </div>
+
+                    <div id="register-password2-group" class="hidden">
+                        <label class="block text-xs font-semibold text-yks-muted mb-1">Şifre (Tekrar)</label>
+                        <input type="password" id="auth-password2" placeholder="••••••••" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                    </div>
+
+                    <p id="auth-feedback" class="text-xs text-yks-red font-medium hidden"></p>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white font-bold text-sm shadow-lg shadow-yks-primary/25 transition">
+                        Öğrenci Girişi Yap
+                    </button>
+                </form>
+
+                <div class="text-[11px] text-yks-muted text-center border-t border-yks-border pt-3">
+                    Kayıtlı hesaplar ve veriler yalnızca bu tarayıcının <span class="text-yks-text font-medium">localStorage</span> alanında saklanır.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANA UYGULAMA KABUĞU (GİRİŞ SONRASI GÖRÜNÜR) -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col bg-yks-bg text-yks-text">
+        <!-- ÜST BAR -->
+        <header class="h-16 bg-yks-card border-b border-yks-border px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg bg-yks-cardAlt text-yks-text hover:bg-yks-border">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-yks-primary to-yks-primaryDark flex items-center justify-center shadow-lg shadow-yks-primary/20">
+                        <span class="text-lg">🎓</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm sm:text-base tracking-tight text-yks-text leading-none">
+                            AI YKS EĞİTİM KOÇU <span class="text-yks-primary">v7</span>
+                        </h1>
+                        <p id="header-subtitle" class="text-[11px] text-yks-muted mt-0.5 hidden sm:block">Modern Dark Edition</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-yks-bg border border-yks-border text-xs sm:text-sm font-medium">
+                    <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-yks-primary/20 text-yks-primary">Öğrenci</span>
+                    <span id="header-user-display" class="text-yks-teal font-semibold"></span>
+                </div>
+
+                <button type="button" onclick="logoutUser()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yks-red/15 hover:bg-yks-red text-yks-red hover:text-white border border-yks-red/30 text-xs font-semibold transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Çıkış</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- GÖVDE -->
+        <div class="flex-1 flex relative">
+            <!-- SOL MENÜ -->
+            <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-yks-card border-r border-yks-border transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between pt-16 lg:pt-0">
+                <div id="sidebar-nav-list" class="p-4 space-y-1.5 overflow-y-auto">
+                    <!-- Role göre dinamik menü doldurulur -->
+                </div>
+
+                <div class="p-4 border-t border-yks-border">
+                    <div class="p-3 rounded-xl bg-yks-bg border border-yks-border text-xs text-yks-muted space-y-1">
+                        <div class="flex items-center justify-between text-yks-text font-semibold">
+                            <span>YKS Hedef Tarih</span>
+                            <span class="text-yks-teal">19.06.2027</span>
+                        </div>
+                        <p class="text-[11px]">Tüm veriler yerel tarayıcı hafızasında tutulur.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <div id="sidebar-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/60 z-10 hidden lg:hidden"></div>
+
+            <!-- ANA İÇERİK ALANI -->
+            <main id="main-content" class="flex-1 p-4 lg:p-6 overflow-y-auto max-w-full"></main>
+        </div>
+    </div>
+
+    <!-- YÜZEN KOMPAKT MİNİ SAYAÇ (FLOATING WIDGET) -->
+    <div id="mini-timer-widget" class="hidden fixed bottom-5 right-5 z-40 bg-yks-card border-2 border-yks-primary rounded-2xl shadow-2xl shadow-black/50 p-3 flex items-center gap-3 transition-all duration-300">
+        <div class="relative w-10 h-10 flex items-center justify-center">
+            <svg class="w-10 h-10 transform -rotate-90">
+                <circle cx="20" cy="20" r="16" stroke="#334155" stroke-width="3.5" fill="transparent" />
+                <circle id="mini-timer-arc" cx="20" cy="20" r="16" stroke="#6c63ff" stroke-width="3.5" fill="transparent" stroke-dasharray="100.5" stroke-dashoffset="0" stroke-linecap="round" />
+            </svg>
+            <span class="absolute text-[10px] font-bold text-yks-text">⏱️</span>
+        </div>
+        <div>
+            <div id="mini-timer-time" class="text-sm font-extrabold text-yks-text leading-tight">40:00</div>
+            <div id="mini-timer-subject" class="text-[11px] font-medium text-yks-muted">T-MAT • Çalışma</div>
+        </div>
+        <div class="flex items-center gap-1 ml-1">
+            <button type="button" onclick="toggleTimer()" id="mini-timer-toggle" title="Duraklat / Devam Et" class="p-2 rounded-xl bg-yks-cardAlt hover:bg-yks-primary text-yks-text transition">
+                <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="switchTab('sayac')" title="Sayacı Büyüt" class="p-2 rounded-xl bg-yks-cardAlt hover:bg-yks-blue hover:text-yks-bg text-yks-muted transition">
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- DENEME EKLEME MODALI -->
+    <div id="exam-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-yks-card border border-yks-border rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 bg-yks-cardAlt border-b border-yks-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📝</span>
+                    <h2 class="text-lg font-bold text-yks-text">Yeni Deneme Ekle (TYT / AYT)</h2>
+                </div>
+                <button type="button" onclick="closeExamModal()" class="p-1.5 rounded-lg hover:bg-yks-border text-yks-muted hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-yks-muted mb-1.5">Sınav Türü</label>
+                        <select id="exam-type" onchange="renderExamInputs()" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                            <option value="TYT">TYT (Maks. 120 Net)</option>
+                            <option value="AYT">AYT (Maks. 80 Net)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-yks-muted mb-1.5">Kapsam</label>
+                        <select id="exam-scope" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                            <option value="Tam Sınav">Tam Sınav</option>
+                            <option value="Kısmi Çalışma">Kısmi Çalışma</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-yks-muted mb-1.5">Tarih</label>
+                        <input type="date" id="exam-date" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                    </div>
+                </div>
+
+                <div class="bg-yks-bg border border-yks-border rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-yks-border text-[11px] uppercase text-yks-muted bg-yks-cardAlt/50">
+                                <th class="py-2.5 px-4">Ders (Soru)</th>
+                                <th class="py-2.5 px-2 text-center w-20">Doğru</th>
+                                <th class="py-2.5 px-2 text-center w-20">Yanlış</th>
+                                <th class="py-2.5 px-2 text-center w-24">Net (4Y=1D)</th>
+                                <th class="py-2.5 px-4 text-right">Yanlış/Boş Konu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exam-subjects-tbody" class="divide-y divide-yks-border text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-yks-border">
+                    <div class="text-sm">
+                        <span class="text-yks-muted">Toplam Net:</span>
+                        <span id="exam-total-net" class="ml-2 text-xl font-extrabold text-yks-teal">0.00</span>
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <button type="button" onclick="closeExamModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-sm font-semibold text-yks-text">İptal</button>
+                        <button type="button" onclick="saveExam()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-sm font-bold text-white shadow-lg shadow-yks-primary/25">DENEMEYİ KAYDET</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YANLIŞ/BOŞ KONU DAĞILIMI ALT MODALI -->
+    <div id="topic-error-modal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-yks-card border border-yks-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-yks-cardAlt border-b border-yks-border flex items-center justify-between">
+                <h3 id="topic-error-title" class="font-bold text-yks-text text-sm">Ders - Yanlış/Boş Konular</h3>
+                <button type="button" onclick="closeTopicErrorModal()" class="text-yks-muted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5">
+                <p class="text-xs text-yks-muted mb-3">Girilen yanlış/boş adetleri <span class="text-yks-pink font-semibold">Öğrenme Hafızası</span> listesine otomatik eklenir.</p>
+                <div id="topic-error-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                <div class="mt-4 pt-3 border-t border-yks-border flex justify-end gap-2">
+                    <button type="button" onclick="saveTopicErrors()" class="px-5 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-xs font-bold text-white">TAMAM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST BİLDİRİM KUTUSU -->
+    <div id="toast-box" class="hidden fixed top-20 right-5 z-50 bg-yks-card border border-yks-teal text-yks-text px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">İşlem başarılı</span>
+    </div>
+
+    <script>
+        // ======================================================================
+        //  SABİTLER & YKS MÜFREDAT TANIMLARI
+        // ======================================================================
+        const SINAV_TARIHI = "2027-06-19";
+        const MAX_NET_TYT = 120;
+        const MAX_NET_AYT = 80;
+        const TEKRAR_ARALIKLARI = [1, 3, 7, 14, 30];
+        const SEVIYELER = ["Başlanmadı", "Zayıf", "Orta", "İyi", "Çok İyi"];
+        const GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+        const PROGRAM_SATIRLARI = [
+            "📘 Konu Çalışması 1 (TYT)",
+            "📗 Konu Çalışması 2 (AYT)",
+            "✏️ Soru Çözümü",
+            "📒 Tekrar / Yanlış Defteri",
+            "⭐ Günlük Rutin"
+        ];
+
+        const TYT_KONULAR = {
+            "TYT Türkçe": [
+                "Sözcükte Anlam", "Cümlede Anlam", "Paragraf", "Ses Bilgisi",
+                "Yazım Kuralları", "Noktalama İşaretleri", "Sözcükte Yapı",
+                "Sözcük Türleri", "Cümlenin Ögeleri", "Cümle Türleri", "Anlatım Bozuklukları"
+            ],
+            "TYT Matematik": [
+                "Temel Kavramlar", "Sayı Basamakları", "Bölme ve Bölünebilme", "EBOB - EKOK",
+                "Rasyonel Sayılar", "Basit Eşitsizlikler", "Mutlak Değer", "Üslü Sayılar",
+                "Köklü Sayılar", "Çarpanlara Ayırma", "Oran - Orantı", "Problemler",
+                "Kümeler", "Fonksiyonlar", "Permütasyon - Kombinasyon - Olasılık", "TYT Geometri"
+            ],
+            "TYT Sosyal Bilimler": [
+                "Tarih Bilimi ve İlk Uygarlıklar", "Türk-İslam Tarihi", "Osmanlı Tarihi", "İnkılap Tarihi",
+                "Doğa ve İnsan / Harita Bilgisi", "İklim Bilgisi ve İç-Dış Kuvvetler", "Nüfus ve Yerleşme",
+                "Felsefenin Alanı ve Bilgi Felsefesi", "Varlık ve Ahlak Felsefesi",
+                "İnanç, İbadet ve İslam Düşüncesi"
+            ],
+            "TYT Fen Bilimleri": [
+                "Fizik Bilimine Giriş / Madde", "Hareket ve Kuvvet", "İş, Güç, Enerji", "Isı ve Sıcaklık",
+                "Elektrostatik ve Elektrik", "Optik ve Dalgalar",
+                "Kimya Bilimi / Atom ve Periyodik Sistem", "Kimyasal Türler Arası Etkileşimler", "Mol ve Hesaplamalar",
+                "Canlıların Ortak Özellikleri ve Temel Bileşenler", "Hücre ve Organeller", "Kalıtım ve Ekosistem"
+            ]
+        };
+
+        const AYT_KONULAR = {
+            "AYT Matematik": [
+                "Polinomlar", "İkinci Dereceden Denklemler", "Parabol", "Eşitsizlikler",
+                "Trigonometri", "Logaritma", "Diziler", "Limit ve Süreklilik",
+                "Türev", "İntegral", "AYT Geometri (Çember, Analitik, Katı Cisimler)"
+            ],
+            "AYT Fizik": [
+                "Vektörler ve Kuvvet-Denge", "Bağıl Hareket ve Newton Yasaları", "Atışlar ve İtme-Momentum",
+                "Tork, Denge ve Kütle Merkezi", "Basit Makineler", "Elektrik Alan ve Potansiyel",
+                "Manyetizma ve İndüksiyon", "Çembersel Hareket ve Kütle Çekimi",
+                "Basit Harmonik Hareket", "Dalga Mekaniği ve Modern Fizik"
+            ],
+            "AYT Kimya": [
+                "Modern Atom Teorisi", "Gazlar", "Sıvı Çözeltiler", "Kimyasal Tepkimelerde Enerji",
+                "Kimyasal Tepkimelerde Hız", "Kimyasal Denge", "Asit-Baz Dengesi ve KÇÇ",
+                "Kimya ve Elektrik", "Karbon Kimyasına Giriş", "Organik Kimya"
+            ],
+            "AYT Biyoloji": [
+                "Sinir Sistemi ve Duyu Organları", "Endokrin Sistem", "Destek ve Hareket Sistemi",
+                "Sindirim, Dolaşım ve Solunum", "Boşaltım ve Üreme Sistemi",
+                "Komünite ve Popülasyon Ekolojisi", "Nükleik Asitler ve Protein Sentezi",
+                "Hücresel Solunum ve Fotosentez", "Bitki Biyolojisi"
+            ],
+            "AYT Edebiyat": [
+                "Şiir Bilgisi ve Söz Sanatları", "İslamiyet Öncesi ve Geçiş Dönemi", "Halk Edebiyatı",
+                "Divan Edebiyatı", "Tanzimat Edebiyatı", "Servetifünun ve Fecriati",
+                "Milli Edebiyat", "Cumhuriyet Dönemi Şiir", "Cumhuriyet Dönemi Roman-Hikaye", "Edebi Akımlar"
+            ],
+            "AYT Tarih-1": [
+                "Tarih ve Zaman / İlk Çağ", "İlk ve Orta Çağlarda Türk Dünyası", "İslam Tarihi",
+                "Türk-İslam Devletleri", "Beylikten Devlete Osmanlı", "Osmanlı Kültür ve Medeniyeti",
+                "Millî Mücadele Dönemi", "Atatürk İlke ve İnkılapları"
+            ],
+            "AYT Coğrafya-1": [
+                "Ekosistem ve Madde Döngüleri", "Nüfus Politikaları ve Şehirleşme",
+                "Ekonomik Faaliyetler ve Doğal Kaynaklar", "Türkiye'de Ekonomi ve Ulaşım",
+                "Küresel Ticaret ve Bölgeler", "Çevre ve Toplum"
+            ],
+            "AYT Tarih-2": [
+                "Tarih Bilimi ve Uygarlıklar", "Osmanlı Siyasi Tarihi", "Değişen Dünya Dengeleri",
+                "XX. Yüzyıl Başlarında Dünya", "II. Dünya Savaşı ve Soğuk Savaş", "Yumuşama Dönemi ve Küreselleşme"
+            ],
+            "AYT Coğrafya-2": [
+                "Biyoçeşitlilik ve Ekosistem", "Üretim, Dağıtım ve Tüketim",
+                "Türkiye'nin Bölgesel Kalkınma Projeleri", "Uluslararası Örgütler", "Doğal Afetler ve Çevre"
+            ],
+            "AYT Felsefe Grubu": [
+                "Psikoloji Bilimi ve Temel Süreçler", "Öğrenme, Bellek ve Düşünme",
+                "Sosyolojiye Giriş ve Toplumsal Yapı", "Kültür ve Toplumsal Değişme",
+                "Mantığa Giriş ve Klasik Mantık", "Sembolik Mantık"
+            ],
+            "AYT Din Kültürü": [
+                "Kur'an-ı Kerim'in Anlaşılması", "İslam Düşüncesinde Yorumlar",
+                "Din ve Hayat / İslam ve Bilim", "Yaşayan Dinler"
+            ]
+        };
+
+        const KONULAR = { ...TYT_KONULAR, ...AYT_KONULAR };
+        const TYT_DERSLER = Object.keys(TYT_KONULAR);
+        const AYT_DERSLER = Object.keys(AYT_KONULAR);
+        const DERSLER = [...TYT_DERSLER, ...AYT_DERSLER];
+
+        const DERS_SORU = {
+            "TYT Türkçe": 40, "TYT Matematik": 40, "TYT Sosyal Bilimler": 20, "TYT Fen Bilimleri": 20,
+            "AYT Matematik": 40, "AYT Fizik": 14, "AYT Kimya": 13, "AYT Biyoloji": 13,
+            "AYT Edebiyat": 24, "AYT Tarih-1": 10, "AYT Coğrafya-1": 6,
+            "AYT Tarih-2": 11, "AYT Coğrafya-2": 11, "AYT Felsefe Grubu": 12, "AYT Din Kültürü": 6
+        };
+
+        const KISA = {
+            "TYT Türkçe": "T-TÜR", "TYT Matematik": "T-MAT", "TYT Sosyal Bilimler": "T-SOS", "TYT Fen Bilimleri": "T-FEN",
+            "AYT Matematik": "A-MAT", "AYT Fizik": "A-FİZ", "AYT Kimya": "A-KİM", "AYT Biyoloji": "A-BİY",
+            "AYT Edebiyat": "A-EDB", "AYT Tarih-1": "A-TAR1", "AYT Coğrafya-1": "A-COĞ1",
+            "AYT Tarih-2": "A-TAR2", "AYT Coğrafya-2": "A-COĞ2", "AYT Felsefe Grubu": "A-FEL", "AYT Din Kültürü": "A-DİN"
+        };
+
+        const SORU_BANKASI = [
+            { ders: "TYT Matematik", metin: "2³ · 2⁴ işleminin sonucu aşağıdakilerden hangisidir?", siklar: ["A) 2⁷", "B) 2¹²", "C) 4⁷", "D) 4¹²", "E) 8⁷"], dogru: "A", aciklama: "Tabanlar aynıysa üsler toplanır: 2³⁺⁴ = 2⁷." },
+            { ders: "AYT Matematik", metin: "f(x) = x³ - 3x² + 5 fonksiyonunun türevi f'(x) nedir?", siklar: ["A) 3x² - 6x", "B) 3x² - 3x", "C) x² - 6x", "D) 3x² + 5", "E) 3x - 6"], dogru: "A", aciklama: "Polinom türevinde üs başa gelir ve 1 azalır: 3x² - 6x." },
+            { ders: "TYT Türkçe", metin: "“Koşarak okula yetişti.” cümlesindeki fiilimsi türü hangisidir?", siklar: ["A) İsim-fiil", "B) Sıfat-fiil", "C) Zarf-fiil", "D) Çekimli fiil", "E) Ek-fiil"], dogru: "C", aciklama: "“-arak” eki zarf-fiil (ulaç) ekidir." },
+            { ders: "TYT Fen Bilimleri", metin: "Aynı büyüklükte kuvvet uygulanırken yüzey alanı artarsa katı basıncı ne olur?", siklar: ["A) Artar", "B) Azalır", "C) Değişmez", "D) İki katına çıkar", "E) Sıfır olur"], dogru: "B", aciklama: "Basınç = Kuvvet / Yüzey alanı. Alan artarsa basınç azalır." },
+            { ders: "AYT Fizik", metin: "Net kuvvetin sıfır olduğu bir cisim için aşağıdakilerden hangisi kesinlikle doğrudur?", siklar: ["A) Cisim durmaktadır", "B) Hızı artmaktadır", "C) İvmesi sıfırdır", "D) Kütlesi sıfırdır", "E) Enerjisi sıfırdır"], dogru: "C", aciklama: "F_net = m · a olduğundan net kuvvet sıfırsa ivme sıfırdır." },
+            { ders: "AYT Kimya", metin: "Sabit sıcaklıkta ideal bir gazın hacmi yarıya indirilirse basıncı nasıl değişir?", siklar: ["A) Yarıya iner", "B) Değişmez", "C) İki katına çıkar", "D) Dört katına çıkar", "E) Sıfır olur"], dogru: "C", aciklama: "Boyle Yasası (P₁V₁ = P₂V₂) gereği hacim yarıya inerse basınç iki katına çıkar." }
+        ];
+
+        const MOTIVASYON = [
+            "Her gün küçük bir adım bile atsan, YKS günü büyük fark yaratır. Bugün sadece bir odaklanma oturumuyla başla! 💪",
+            "Yorulduğunda dinlen ama vazgeçme. TYT ve AYT netlerin bir gecede değil, istikrarla artar. Sen bunu yapabilirsin 🌱",
+            "Yanlış yaptığın her soru, sınavda doğru yapacağın bir sorudur. Yanlış defterini ihmal etme 📒",
+            "Kendini diğerleriyle değil, geçen haftanın kendinle kıyasla. Bugün dünden iyisin! ⭐",
+            "Zor konu diye bir şey yok, henüz çalışılmamış konu var. Bugün birini seç ve başla 🎯"
+        ];
+
+        // ======================================================================
+        //  STORAGE ANAHTARLARI & DURUM (HİÇ HAZIR DEMO VERİSİ YOKTUR)
+        // ======================================================================
+        const USERS_KEY = "yks_v7_users";
+        const MESSAGES_KEY = "yks_v7_messages";
+        const SESSION_KEY = "yks_v7_session";
+
+        let authMode = "login"; // 'login' | 'register'
+        let selectedAuthRole = "ogrenci"; // 'ogrenci' | 'mezun' | 'ogretmen'
+        let currentSession = null; // { username, fullName, role }
+        let currentTab = "panel";
+        let activeCharts = [];
+        let pendingQuestion = null;
+        let openaiKey = "";
+        let tempTopicErrors = {};
+        let currentEditingTopicSubject = null;
+        let selectedTeacherStudentUsername = null;
+
+        let selectedTopicType = "TYT";
+        let selectedTopicSubject = "TYT Türkçe";
+
+        let timerState = {
+            workMin: 40,
+            breakMin: 10,
+            longBreakMin: 15,
+            targetCycles: 4,
+            completedBlocks: 0,
+            mode: "Çalışma",
+            totalSec: 40 * 60,
+            remSec: 40 * 60,
+            running: false,
+            startedOnce: false,
+            subject: "TYT Matematik",
+            intervalId: null
+        };
+
+        function todayISO(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function nowTimeStr() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function getWeekId() {
+            const d = new Date();
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + yearStart.getDay() + 1) / 7);
+            return `${d.getFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+        }
+
+        function createEmptyStudentData() {
+            return {
+                denemeler: [],
+                konular: {},
+                calisma: [],
+                sohbet: [],
+                program_takip: { hafta: "", plan: null, yapildi: [] },
+                tekrarlar: [],
+                hedef: { net: 90, ayt_net: 60, sinav_tarihi: SINAV_TARIHI }
+            };
+        }
+
+        function getUsersMap() {
+            try {
+                return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveUsersMap(map) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(map));
+        }
+
+        function getMessagesList() {
+            try {
+                return JSON.parse(localStorage.getItem(MESSAGES_KEY) || "[]");
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMessagesList(list) {
+            localStorage.setItem(MESSAGES_KEY, JSON.stringify(list));
+        }
+
+        function getActiveUserRecord() {
+            if (!currentSession) return null;
+            const users = getUsersMap();
+            return users[currentSession.username] || null;
+        }
+
+        function getActiveUserData(username = null) {
+            const targetUser = username || (currentSession && currentSession.username);
+            if (!targetUser) return createEmptyStudentData();
+            const users = getUsersMap();
+            const rec = users[targetUser];
+            if (!rec || !rec.data) return createEmptyStudentData();
+            return rec.data;
+        }
+
+        function saveActiveUserData(newData, username = null) {
+            const targetUser = username || (currentSession && currentSession.username);
+            if (!targetUser) return;
+            const users = getUsersMap();
+            if (!users[targetUser]) return;
+            users[targetUser].data = newData;
+            saveUsersMap(users);
+            updateBadges();
+        }
+
+        function showToast(msg, icon = "✅") {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-msg").textContent = msg;
+            document.getElementById("toast-icon").textContent = icon;
+            box.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+        }
+
+        // ======================================================================
+        //  GİRİŞ & KAYIT İŞLEMLERİ (3 ROL: OGRENCI, MEZUN, OGRETMEN)
+        // ======================================================================
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById("mode-login-btn");
+            const regBtn = document.getElementById("mode-register-btn");
+            const nameGrp = document.getElementById("register-name-group");
+            const pass2Grp = document.getElementById("register-password2-group");
+            const feedback = document.getElementById("auth-feedback");
+            feedback.classList.add("hidden");
+
+            if (mode === "login") {
+                loginBtn.className = "py-2 rounded-lg text-xs font-bold transition bg-yks-primaryDark text-white";
+                regBtn.className = "py-2 rounded-lg text-xs font-bold transition text-yks-muted hover:text-white";
+                nameGrp.classList.add("hidden");
+                pass2Grp.classList.add("hidden");
+            } else {
+                regBtn.className = "py-2 rounded-lg text-xs font-bold transition bg-yks-primaryDark text-white";
+                loginBtn.className = "py-2 rounded-lg text-xs font-bold transition text-yks-muted hover:text-white";
+                nameGrp.classList.remove("hidden");
+                pass2Grp.classList.remove("hidden");
+            }
+            updateAuthSubmitLabel();
+        }
+
+        function selectRole(role) {
+            selectedAuthRole = role;
+            document.querySelectorAll(".role-btn").forEach(btn => {
+                if (btn.dataset.role === role) {
+                    btn.className = "role-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-yks-primary/15 border-yks-primary text-white";
+                } else {
+                    btn.className = "role-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition flex flex-col items-center gap-1 bg-yks-bg border-yks-border text-yks-muted hover:text-white";
+                }
+            });
+            updateAuthSubmitLabel();
+        }
+
+        function getRoleLabel(role) {
+            if (role === "mezun") return "Mezun";
+            if (role === "ogretmen") return "Öğretmen";
+            return "Öğrenci";
+        }
+
+        function updateAuthSubmitLabel() {
+            const label = getRoleLabel(selectedAuthRole);
+            document.getElementById("auth-submit-btn").textContent =
+                authMode === "login" ? `${label} Girişi Yap` : `${label} Kaydını Tamamla`;
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById("auth-feedback");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById("auth-username").value.trim().toLowerCase();
+            const password = document.getElementById("auth-password").value;
+            const fullNameInput = document.getElementById("auth-fullname").value.trim();
+            const password2 = document.getElementById("auth-password2").value;
+
+            if (!/^[a-z0-9_.-]{3,30}$/.test(username)) {
+                showAuthError("Kullanıcı adı 3-30 karakter olmalı (küçük harf, rakam, . _ -).");
+                return;
+            }
+            if (password.length < 4) {
+                showAuthError("Şifre en az 4 karakter olmalıdır.");
+                return;
+            }
+
+            const users = getUsersMap();
+
+            if (authMode === "register") {
+                if (users[username]) {
+                    showAuthError("Bu kullanıcı adı zaten kayıtlı.");
+                    return;
+                }
+                if (password !== password2) {
+                    showAuthError("Şifreler birbiriyle eşleşmiyor.");
+                    return;
+                }
+
+                const newUser = {
+                    username,
+                    fullName: fullNameInput || username,
+                    role: selectedAuthRole,
+                    password,
+                    data: selectedAuthRole === "ogretmen" ? null : createEmptyStudentData()
+                };
+                users[username] = newUser;
+                saveUsersMap(users);
+                loginWithUser(newUser);
+                showToast(`${getRoleLabel(selectedAuthRole)} hesabı oluşturuldu!`);
+            } else {
+                const existing = users[username];
+                if (!existing || existing.password !== password) {
+                    showAuthError("Kullanıcı adı veya şifre hatalı.");
+                    return;
+                }
+                if (existing.role !== selectedAuthRole) {
+                    showAuthError(`Bu hesap '${getRoleLabel(existing.role)}' rolüne kayıtlı. Lütfen doğru rolü seçin.`);
+                    return;
+                }
+                loginWithUser(existing);
+            }
+        }
+
+        function loginWithUser(userObj) {
+            currentSession = {
+                username: userObj.username,
+                fullName: userObj.fullName || userObj.username,
+                role: userObj.role
+            };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+            document.getElementById("auth-form").reset();
+
+            document.getElementById("header-role-badge").textContent = getRoleLabel(currentSession.role);
+            document.getElementById("header-user-display").textContent = `${currentSession.fullName} (@${currentSession.username})`;
+            document.getElementById("header-subtitle").textContent =
+                currentSession.role === "mezun"
+                    ? "Mezun Yılı Odaklı YKS Planlama & Analiz Sistemi"
+                    : (currentSession.role === "ogretmen" ? "Öğrenci & Mezun Takip Paneli" : "TYT & AYT Takip ve Akıllı Koç Sistemi");
+
+            buildSidebarForRole(currentSession.role);
+            if (currentSession.role === "ogretmen") {
+                selectedTeacherStudentUsername = null;
+                switchTab("ogretmen_panel");
+            } else {
+                switchTab("panel");
+            }
+            updateBadges();
+            lucide.createIcons();
+        }
+
+        function logoutUser() {
+            clearInterval(timerState.intervalId);
+            timerState.running = false;
+            timerState.startedOnce = false;
+            updateMiniTimerVisibility();
+
+            currentSession = null;
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+        }
+
+        function buildSidebarForRole(role) {
+            const nav = document.getElementById("sidebar-nav-list");
+            if (role === "ogretmen") {
+                nav.innerHTML = `
+                    <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-yks-muted">Öğretmen Menüsü</div>
+                    <button type="button" onclick="switchTab('ogretmen_panel')" data-tab="ogretmen_panel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>👨‍🏫</span> Öğrenci & Mezun Listesi
+                    </button>
+                `;
+            } else {
+                nav.innerHTML = `
+                    <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-yks-muted">Modüller</div>
+                    <button type="button" onclick="switchTab('panel')" data-tab="panel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>📊</span> Panel & Grafik
+                    </button>
+                    <button type="button" onclick="openExamModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>➕</span> Deneme Ekle (TYT/AYT)
+                    </button>
+                    <button type="button" onclick="switchTab('program')" data-tab="program" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>🗓️</span> Haftalık Program
+                    </button>
+                    <button type="button" onclick="switchTab('konu')" data-tab="konu" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>📚</span> Konu Takibi
+                    </button>
+                    <button type="button" onclick="switchTab('hafiza')" data-tab="hafiza" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span class="flex items-center gap-3"><span>🧠</span> Öğrenme Hafızası</span>
+                        <span id="badge-hafiza" class="px-2 py-0.5 text-xs rounded-full bg-yks-cardAlt text-yks-muted font-bold">0</span>
+                    </button>
+                    <button type="button" onclick="switchTab('sayac')" data-tab="sayac" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>⏱️</span> Sayaç & Odaklanma
+                    </button>
+                    <button type="button" onclick="switchTab('ai')" data-tab="ai" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>🤖</span> AI Koç (Sohbet)
+                    </button>
+                    <button type="button" onclick="switchTab('mesajlar')" data-tab="mesajlar" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span class="flex items-center gap-3"><span>📨</span> Mesajlar</span>
+                        <span id="badge-mesaj" class="px-2 py-0.5 text-xs rounded-full bg-yks-cardAlt text-yks-muted font-bold">0</span>
+                    </button>
+                    <button type="button" onclick="switchTab('rapor')" data-tab="rapor" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition">
+                        <span>📄</span> Rapor Yazdır / İndir
+                    </button>
+                `;
+            }
+        }
+
+        function updateBadges() {
+            if (!currentSession || currentSession.role === "ogretmen") return;
+            const { due } = getRepetitionStatus();
+            const hafizaBadge = document.getElementById("badge-hafiza");
+            if (hafizaBadge) {
+                hafizaBadge.textContent = due.length;
+                hafizaBadge.className = due.length > 0
+                    ? "px-2 py-0.5 text-xs rounded-full bg-yks-pink text-yks-bg font-extrabold"
+                    : "px-2 py-0.5 text-xs rounded-full bg-yks-cardAlt text-yks-muted font-bold";
+            }
+
+            const unreadMsgs = getMessagesList().filter(m => m.alici === currentSession.username && !m.okundu).length;
+            const msgBadge = document.getElementById("badge-mesaj");
+            if (msgBadge) {
+                msgBadge.textContent = unreadMsgs;
+                msgBadge.className = unreadMsgs > 0
+                    ? "px-2 py-0.5 text-xs rounded-full bg-yks-blue text-yks-bg font-extrabold"
+                    : "px-2 py-0.5 text-xs rounded-full bg-yks-cardAlt text-yks-muted font-bold";
+            }
+        }
+
+        // ======================================================================
+        //  ANALİTİK & ÖNCELİKLENDİRME ALGORİTMALARI
+        // ======================================================================
+        function formatDuration(mins) {
+            mins = Math.round(mins || 0);
+            return mins >= 60 ? `${Math.floor(mins / 60)} sa ${mins % 60} dk` : `${mins} dk`;
+        }
+
+        function getRemainingDays(targetDateStr) {
+            const target = new Date(targetDateStr || SINAV_TARIHI);
+            const now = new Date();
+            return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+        }
+
+        function getSubjectRates(data, lastN = 5) {
+            const records = (data.denemeler || []).filter(d => d.netler && Object.keys(d.netler).length > 0).slice(-lastN);
+            const rates = {};
+            DERSLER.forEach(ders => {
+                const vals = records.filter(d => ders in d.netler).map(d => d.netler[ders] / DERS_SORU[ders]);
+                if (vals.length > 0) {
+                    rates[ders] = Math.max(0, vals.reduce((a, b) => a + b, 0) / vals.length);
+                }
+            });
+            return rates;
+        }
+
+        function getTopicErrorStats(data, lastN = 5) {
+            const records = (data.denemeler || []).filter(d => d.konu_hata && Object.keys(d.konu_hata).length > 0).slice(-lastN);
+            const totalErrors = {};
+            const repeatCount = {};
+            records.forEach(d => {
+                Object.entries(d.konu_hata).forEach(([ders, topics]) => {
+                    Object.entries(topics).forEach(([konu, count]) => {
+                        if (count > 0) {
+                            const key = `${ders}|||${konu}`;
+                            totalErrors[key] = (totalErrors[key] || 0) + count;
+                            repeatCount[key] = (repeatCount[key] || 0) + 1;
+                        }
+                    });
+                });
+            });
+            return { totalErrors, repeatCount, n: records.length };
+        }
+
+        function getRepetitionStatus(data = null) {
+            const d = data || getActiveUserData();
+            const today = todayISO();
+            const list = d.tekrarlar || [];
+            return {
+                due: list.filter(x => (x.sonraki || "9999") <= today),
+                upcoming: list.filter(x => (x.sonraki || "") > today)
+            };
+        }
+
+        function getWeakTopics(tur = null, data = null) {
+            const d = data || getActiveUserData();
+            const rates = getSubjectRates(d);
+            const { totalErrors, repeatCount, n } = getTopicErrorStats(d);
+            const maxErr = Object.values(totalErrors).length > 0 ? Math.max(...Object.values(totalErrors)) : 0;
+            const targetSubjects = tur === "TYT" ? TYT_KONULAR : (tur === "AYT" ? AYT_KONULAR : KONULAR);
+            const today = new Date(todayISO());
+
+            const repMap = {};
+            (d.tekrarlar || []).forEach(x => { repMap[`${x.ders}|||${x.konu}`] = x; });
+
+            const results = [];
+            Object.entries(targetSubjects).forEach(([ders, konular]) => {
+                const hasSubjectData = ders in rates;
+                const subjectDeficit = hasSubjectData ? (1 - rates[ders]) : 0.35;
+
+                konular.forEach(konu => {
+                    const key = `${ders}|||${konu}`;
+                    const level = (d.konular && d.konular[ders] && d.konular[ders][konu]) || 0;
+                    const levelDeficit = 1 - (level / 4);
+                    const reasons = [];
+
+                    const repRecord = repMap[key];
+                    let delayPenalty = 0.0;
+                    if (repRecord && repRecord.sonraki) {
+                        const delayedDays = Math.floor((today - new Date(repRecord.sonraki)) / (1000 * 60 * 60 * 24));
+                        if (delayedDays >= 0) {
+                            delayPenalty = Math.min(1.0, (delayedDays + 1) / 7.0);
+                            reasons.push(delayedDays > 0 ? `Tekrar gecikmesi (${delayedDays} gün)` : "Bugün tekrar günü");
+                        }
+                    }
+
+                    const errCount = totalErrors[key] || 0;
+                    let score = 0;
+
+                    if (level === 0 && !hasSubjectData && errCount === 0) {
+                        score = 0.25;
+                        reasons.push("Henüz başlanmadı");
+                    } else {
+                        if (maxErr > 0 && n > 0) {
+                            const errP = errCount / maxErr;
+                            const repP = (repeatCount[key] || 0) / n;
+                            score = 0.20 * subjectDeficit + 0.20 * levelDeficit + 0.30 * errP + 0.15 * repP + 0.15 * delayPenalty;
+                        } else {
+                            score = 0.40 * subjectDeficit + 0.40 * levelDeficit + 0.20 * delayPenalty;
+                        }
+
+                        if (hasSubjectData && rates[ders] < 0.65) {
+                            reasons.push(`Ders başarısı %${Math.round(rates[ders] * 100)}`);
+                        }
+                        if (errCount > 0) {
+                            reasons.push(`${errCount} yanlış/boş`);
+                        }
+                        if (level > 0) {
+                            reasons.push(`Seviye: ${SEVIYELER[level]}`);
+                        }
+                    }
+
+                    results.push({
+                        score: Number(score.toFixed(4)),
+                        ders,
+                        konu,
+                        level,
+                        reason: reasons.join(" • ")
+                    });
+                });
+            });
+
+            results.sort((a, b) => b.score - a.score);
+            return results;
+        }
+
+        function getSummaryStats(data = null) {
+            const d = data || getActiveUserData();
+            const tytList = (d.denemeler || []).filter(x => (x.tur || "TYT") === "TYT").map(x => x.toplam);
+            const aytList = (d.denemeler || []).filter(x => x.tur === "AYT").map(x => x.toplam);
+            const mean = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+            const totalMins = (d.calisma || []).reduce((acc, c) => acc + (c.dakika || 0), 0);
+            const hedef = d.hedef || { net: 90, ayt_net: 60, sinav_tarihi: SINAV_TARIHI };
+
+            return {
+                count: (d.denemeler || []).length,
+                lastTyt: tytList.length ? tytList[tytList.length - 1] : null,
+                avgTyt: mean(tytList),
+                lastAyt: aytList.length ? aytList[aytList.length - 1] : null,
+                avgAyt: mean(aytList),
+                goalTyt: hedef.net,
+                goalAyt: hedef.ayt_net,
+                remDays: getRemainingDays(hedef.sinav_tarihi),
+                totalMins,
+                rates: getSubjectRates(d)
+            };
+        }
+
+        function getLocalAnalysis(data = null) {
+            const d = data || getActiveUserData();
+            const o = getSummaryStats(d);
+            const isGrad = currentSession && currentSession.role === "mezun";
+
+            if (o.count === 0) {
+                return [
+                    isGrad
+                        ? "Mezun sürecine hoş geldin! Henüz deneme kaydın bulunmuyor. 'Deneme Ekle' ile ilk TYT veya AYT denemeni girerek geçen yıldan kalan eksiklerini hızlıca netleştirebilirsin."
+                        : "Henüz deneme kaydın bulunmuyor. 'Deneme Ekle' bölümünden ilk TYT veya AYT denemeni girerek analizini başlatabilirsin."
+                ];
+            }
+
+            const notes = [];
+            if (o.lastTyt !== null) {
+                const diff = o.goalTyt - o.lastTyt;
+                notes.push(`📘 TYT Son: ${o.lastTyt.toFixed(1)} net (Ort: ${o.avgTyt.toFixed(1)}). ${diff <= 0 ? "TYT hedefinin üzerindesin!" : `Hedefe ${diff.toFixed(1)} net var.`}`);
+            }
+            if (o.lastAyt !== null) {
+                const diffA = o.goalAyt - o.lastAyt;
+                notes.push(`📙 AYT Son: ${o.lastAyt.toFixed(1)} net (Ort: ${o.avgAyt.toFixed(1)}). ${diffA <= 0 ? "AYT hedefinin üzerindesin!" : `AYT hedefine ${diffA.toFixed(1)} net var.`}`);
+            }
+            const weak = getWeakTopics(null, d);
+            if (weak.length > 0 && (o.count > 0 || (d.tekrarlar && d.tekrarlar.length > 0))) {
+                notes.push(`🎯 Öncelikli konu: ${weak[0].ders} › ${weak[0].konu} (${weak[0].reason}).`);
+            }
+            return notes;
+        }
+
+        function addRepetitionTopic(ders, konu, source = "Deneme yanlışı") {
+            const d = getActiveUserData();
+            const today = todayISO();
+            d.tekrarlar = d.tekrarlar || [];
+            const existing = d.tekrarlar.find(x => x.ders === ders && x.konu === konu);
+            if (existing) {
+                existing.sonraki = existing.sonraki < today ? existing.sonraki : today;
+                existing.kaynak = source;
+                existing.asama = 0;
+            } else {
+                d.tekrarlar.push({
+                    ders, konu,
+                    olusturma: today,
+                    son_tekrar: "",
+                    sonraki: today,
+                    asama: 0,
+                    kaynak: source,
+                    gecmis: []
+                });
+            }
+            saveActiveUserData(d);
+        }
+
+        // ======================================================================
+        //  NAVİGASYON KONTROLÜ
+        // ======================================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-yks-primaryDark text-white shadow-md shadow-yks-primaryDark/20";
+                } else {
+                    btn.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-yks-text hover:bg-yks-cardAlt transition";
+                }
+            });
+
+            updateMiniTimerVisibility();
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+            document.getElementById("sidebar-overlay").classList.add("hidden");
+
+            activeCharts.forEach(c => c.destroy());
+            activeCharts = [];
+
+            const main = document.getElementById("main-content");
+            if (currentSession.role === "ogretmen") {
+                renderTeacherView(main);
+            } else {
+                if (tabName === "panel") renderPanelView(main);
+                else if (tabName === "program") renderProgramView(main);
+                else if (tabName === "konu") renderTopicTrackerView(main);
+                else if (tabName === "hafiza") renderMemoryView(main);
+                else if (tabName === "sayac") renderTimerView(main);
+                else if (tabName === "ai") renderAICoachView(main);
+                else if (tabName === "mesajlar") renderStudentMessagesView(main);
+                else if (tabName === "rapor") renderReportAndBackupView(main);
+            }
+            lucide.createIcons();
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById("sidebar").classList.toggle("-translate-x-full");
+            document.getElementById("sidebar-overlay").classList.toggle("hidden");
+        }
+        document.getElementById("mobile-menu-btn").addEventListener("click", toggleMobileMenu);
+
+        // ======================================================================
+        //  1. PANEL & GRAFİK
+        // ======================================================================
+        function renderPanelView(container) {
+            const data = getActiveUserData();
+            const o = getSummaryStats(data);
+            const analysis = getLocalAnalysis(data);
+            const isGrad = currentSession.role === "mezun";
+
+            container.innerHTML = `
+                <div class="max-w-7xl mx-auto space-y-5">
+                    <div class="bg-yks-card border border-yks-border rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-yks-blue/15 text-yks-blue flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-yks-blue mb-0.5">
+                                    💬 ${isGrad ? "Mezun Koçu Rehberliği" : "Koçun Diyor Ki"}
+                                </div>
+                                <p class="text-sm text-yks-text leading-relaxed">${analysis.join(" ")}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="switchTab('ai')" class="shrink-0 px-4 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <span>Koça Sor</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted font-medium">Son TYT / Ort.</div>
+                            <div class="text-xl font-extrabold text-yks-primary mt-1">${o.lastTyt !== null ? `${o.lastTyt.toFixed(1)} / ${o.avgTyt.toFixed(1)}` : "0.0"}</div>
+                            <div class="text-[11px] text-yks-muted mt-1">Maks. 120 Net</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted font-medium">Son AYT / Ort.</div>
+                            <div class="text-xl font-extrabold text-yks-blue mt-1">${o.lastAyt !== null ? `${o.lastAyt.toFixed(1)} / ${o.avgAyt.toFixed(1)}` : "0.0"}</div>
+                            <div class="text-[11px] text-yks-muted mt-1">Maks. 80 Net</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-yks-muted font-medium">TYT Hedef</span>
+                                <button type="button" onclick="editGoals()" class="text-[11px] text-yks-orange hover:underline">Düzenle</button>
+                            </div>
+                            <div class="text-xl font-extrabold text-yks-orange mt-1">${o.goalTyt} net</div>
+                            <div class="text-[11px] text-yks-muted mt-1">${o.lastTyt !== null ? (o.goalTyt - o.lastTyt > 0 ? `${(o.goalTyt - o.lastTyt).toFixed(1)} net kaldı` : "Hedefe ulaşıldı") : "Deneme girilmedi"}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-yks-muted font-medium">AYT Hedef</span>
+                                <button type="button" onclick="editGoals()" class="text-[11px] text-yks-blue hover:underline">Düzenle</button>
+                            </div>
+                            <div class="text-xl font-extrabold text-yks-blue mt-1">${o.goalAyt} net</div>
+                            <div class="text-[11px] text-yks-muted mt-1">${o.lastAyt !== null ? (o.goalAyt - o.lastAyt > 0 ? `${(o.goalAyt - o.lastAyt).toFixed(1)} net kaldı` : "Hedefe ulaşıldı") : "Deneme girilmedi"}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted font-medium">Sınava Kalan</div>
+                            <div class="text-xl font-extrabold text-yks-text mt-1">${o.remDays > 0 ? `${o.remDays} gün` : "0 gün"}</div>
+                            <div class="text-[11px] text-yks-muted mt-1">${data.hedef.sinav_tarihi}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted font-medium">Toplam Çalışma</div>
+                            <div class="text-xl font-extrabold text-yks-teal mt-1">${formatDuration(o.totalMins)}</div>
+                            <div class="text-[11px] text-yks-muted mt-1">${(data.calisma || []).length} kayıt</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yks-card border border-yks-border rounded-2xl overflow-hidden">
+                        <div class="flex flex-wrap border-b border-yks-border bg-yks-cardAlt/40 p-2 gap-1.5">
+                            <button type="button" onclick="selectChartTab(0)" id="chart-tab-0" class="chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-yks-primaryDark text-white transition">📈 TYT & AYT Gelişim</button>
+                            <button type="button" onclick="selectChartTab(1)" id="chart-tab-1" class="chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-yks-muted hover:text-white transition">📚 Ders Netleri</button>
+                            <button type="button" onclick="selectChartTab(2)" id="chart-tab-2" class="chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-yks-muted hover:text-white transition">⏱️ Son 14 Gün Çalışma</button>
+                            <button type="button" onclick="selectChartTab(3)" id="chart-tab-3" class="chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-yks-muted hover:text-white transition">🎯 Konu Hakimiyeti</button>
+                        </div>
+                        <div id="chart-container" class="p-5 min-h-[340px]"></div>
+                    </div>
+                </div>
+            `;
+            selectChartTab(0);
+        }
+
+        function selectChartTab(idx) {
+            document.querySelectorAll(".chart-tab-btn").forEach((b, i) => {
+                b.className = i === idx
+                    ? "chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-yks-primaryDark text-white transition"
+                    : "chart-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-yks-muted hover:text-white transition";
+            });
+
+            activeCharts.forEach(c => c.destroy());
+            activeCharts = [];
+
+            const data = getActiveUserData();
+            const box = document.getElementById("chart-container");
+            Chart.defaults.color = "#94a3b8";
+            Chart.defaults.borderColor = "#334155";
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            if (idx === 0) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                            <h3 class="text-sm font-bold text-yks-text mb-3">TYT Net Gelişimi (Maks. 120)</h3>
+                            <div class="h-64"><canvas id="chart-tyt-prog"></canvas></div>
+                        </div>
+                        <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                            <h3 class="text-sm font-bold text-yks-text mb-3">AYT Net Gelişimi (Maks. 80)</h3>
+                            <div class="h-64"><canvas id="chart-ayt-prog"></canvas></div>
+                        </div>
+                    </div>
+                `;
+                const tytData = (data.denemeler || []).filter(d => (d.tur || "TYT") === "TYT");
+                const aytData = (data.denemeler || []).filter(d => d.tur === "AYT");
+
+                activeCharts.push(new Chart(document.getElementById("chart-tyt-prog"), {
+                    type: "line",
+                    data: {
+                        labels: tytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
+                        datasets: [
+                            {
+                                label: "TYT Net",
+                                data: tytData.map(d => d.toplam),
+                                borderColor: "#6c63ff",
+                                backgroundColor: "rgba(108, 99, 255, 0.18)",
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 3,
+                                pointRadius: 4
+                            },
+                            {
+                                label: `Hedef (${data.hedef.net})`,
+                                data: tytData.map(() => data.hedef.net),
+                                borderColor: "#fb923c",
+                                borderDash: [6, 6],
+                                borderWidth: 2,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 120 } } }
+                }));
+
+                activeCharts.push(new Chart(document.getElementById("chart-ayt-prog"), {
+                    type: "line",
+                    data: {
+                        labels: aytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
+                        datasets: [
+                            {
+                                label: "AYT Net",
+                                data: aytData.map(d => d.toplam),
+                                borderColor: "#38bdf8",
+                                backgroundColor: "rgba(56, 189, 248, 0.18)",
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 3,
+                                pointRadius: 4
+                            },
+                            {
+                                label: `Hedef (${data.hedef.ayt_net})`,
+                                data: aytData.map(() => data.hedef.ayt_net),
+                                borderColor: "#fb923c",
+                                borderDash: [6, 6],
+                                borderWidth: 2,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 80 } } }
+                }));
+            } else if (idx === 1) {
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                            <h3 class="text-sm font-bold text-yks-text mb-3">TYT Ders Netleri</h3>
+                            <div class="h-64"><canvas id="chart-tyt-sub"></canvas></div>
+                        </div>
+                        <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                            <h3 class="text-sm font-bold text-yks-text mb-3">AYT Ders Netleri</h3>
+                            <div class="h-64"><canvas id="chart-ayt-sub"></canvas></div>
+                        </div>
+                    </div>
+                `;
+                const tytRecords = (data.denemeler || []).filter(d => (d.tur || "TYT") === "TYT" && d.netler);
+                const tytAvg = TYT_DERSLER.map(ders => {
+                    const vals = tytRecords.filter(r => ders in r.netler).map(r => r.netler[ders]);
+                    return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : 0;
+                });
+                const tytLast = TYT_DERSLER.map(ders => tytRecords.length ? (tytRecords[tytRecords.length - 1].netler[ders] || 0) : 0);
+
+                activeCharts.push(new Chart(document.getElementById("chart-tyt-sub"), {
+                    type: "bar",
+                    data: {
+                        labels: TYT_DERSLER.map(d => KISA[d]),
+                        datasets: [
+                            { label: "Ortalama", data: tytAvg, backgroundColor: "#6c63ff", borderRadius: 6 },
+                            { label: "Son", data: tytLast, backgroundColor: "#38bdf8", borderRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 40 } } }
+                }));
+
+                const aytRecords = (data.denemeler || []).filter(d => d.tur === "AYT" && d.netler);
+                const activeAyt = AYT_DERSLER.filter(d => aytRecords.some(r => d in r.netler));
+                const showAyt = activeAyt.length ? activeAyt : AYT_DERSLER.slice(0, 4);
+                const aytAvg = showAyt.map(ders => {
+                    const vals = aytRecords.filter(r => ders in r.netler).map(r => r.netler[ders]);
+                    return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : 0;
+                });
+                const aytLast = showAyt.map(ders => aytRecords.length ? (aytRecords[aytRecords.length - 1].netler[ders] || 0) : 0);
+
+                activeCharts.push(new Chart(document.getElementById("chart-ayt-sub"), {
+                    type: "bar",
+                    data: {
+                        labels: showAyt.map(d => KISA[d]),
+                        datasets: [
+                            { label: "Ortalama", data: aytAvg, backgroundColor: "#2dd4bf", borderRadius: 6 },
+                            { label: "Son", data: aytLast, backgroundColor: "#fb923c", borderRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 40 } } }
+                }));
+            } else if (idx === 2) {
+                box.innerHTML = `
+                    <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                        <h3 class="text-sm font-bold text-yks-text mb-3">Son 14 Gün Çalışma Süresi (Dakika)</h3>
+                        <div class="h-64"><canvas id="chart-study-14"></canvas></div>
+                    </div>
+                `;
+                const labels14 = [];
+                const values14 = [];
+                for (let i = 13; i >= 0; i--) {
+                    const iso = todayISO(-i);
+                    labels14.push(iso.slice(5));
+                    const sum = (data.calisma || []).filter(c => c.tarih === iso).reduce((a, b) => a + (b.dakika || 0), 0);
+                    values14.push(sum);
+                }
+
+                activeCharts.push(new Chart(document.getElementById("chart-study-14"), {
+                    type: "bar",
+                    data: {
+                        labels: labels14,
+                        datasets: [{
+                            label: "Dakika",
+                            data: values14,
+                            backgroundColor: values14.map((_, i) => i === 13 ? "#6c63ff" : "#2dd4bf"),
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                }));
+            } else if (idx === 3) {
+                box.innerHTML = `
+                    <div class="bg-yks-bg/50 p-4 rounded-xl border border-yks-border">
+                        <h3 class="text-sm font-bold text-yks-text mb-3">TYT & AYT Ders Hakimiyet Yüzdesi (%)</h3>
+                        <div class="h-64"><canvas id="chart-mastery"></canvas></div>
+                    </div>
+                `;
+                const labelsM = [...TYT_DERSLER.map(d => KISA[d]), "AYT GENEL"];
+                const valsM = TYT_DERSLER.map(d => {
+                    const topics = KONULAR[d];
+                    const sum = topics.reduce((a, k) => a + ((data.konular && data.konular[d] && data.konular[d][k]) || 0), 0);
+                    return Math.round((sum / (topics.length * 4)) * 100);
+                });
+                let aytTotal = 0, aytMax = 0;
+                AYT_DERSLER.forEach(d => {
+                    KONULAR[d].forEach(k => {
+                        aytTotal += (data.konular && data.konular[d] && data.konular[d][k]) || 0;
+                        aytMax += 4;
+                    });
+                });
+                valsM.push(Math.round((aytTotal / aytMax) * 100));
+
+                activeCharts.push(new Chart(document.getElementById("chart-mastery"), {
+                    type: "bar",
+                    data: {
+                        labels: labelsM,
+                        datasets: [{
+                            label: "Hakimiyet (%)",
+                            data: valsM,
+                            backgroundColor: valsM.map(v => v < 35 ? "#f43f5e" : (v < 65 ? "#fb923c" : "#6c63ff")),
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100 } } }
+                }));
+            }
+        }
+
+        function editGoals() {
+            const d = getActiveUserData();
+            const newTyt = prompt("Yeni TYT Hedef Neti (1 - 120):", d.hedef.net);
+            if (newTyt === null) return;
+            const newAyt = prompt("Yeni AYT Hedef Neti (1 - 80):", d.hedef.ayt_net);
+            if (newAyt === null) return;
+            const tVal = parseFloat(newTyt);
+            const aVal = parseFloat(newAyt);
+            if (!isNaN(tVal) && tVal > 0 && tVal <= 120 && !isNaN(aVal) && aVal > 0 && aVal <= 80) {
+                d.hedef.net = tVal;
+                d.hedef.ayt_net = aVal;
+                saveActiveUserData(d);
+                switchTab("panel");
+                showToast("Hedef netler güncellendi.");
+            } else {
+                showToast("Geçerli net aralıkları girin.", "⚠️");
+            }
+        }
+
+        // ======================================================================
+        //  2. DENEME EKLEME (TYT / AYT, 4Y=1D, KONU HATASI -> ÖĞRENME HAFIZASI)
+        // ======================================================================
+        function openExamModal() {
+            tempTopicErrors = {};
+            document.getElementById("exam-date").value = todayISO();
+            document.getElementById("exam-modal").classList.remove("hidden");
+            renderExamInputs();
+            lucide.createIcons();
+        }
+
+        function closeExamModal() {
+            document.getElementById("exam-modal").classList.add("hidden");
+        }
+
+        function renderExamInputs() {
+            const type = document.getElementById("exam-type").value;
+            const subjects = type === "TYT" ? TYT_DERSLER : AYT_DERSLER;
+            const tbody = document.getElementById("exam-subjects-tbody");
+            tbody.innerHTML = "";
+
+            subjects.forEach(ders => {
+                const maxQ = DERS_SORU[ders];
+                const errCount = Object.values(tempTopicErrors[ders] || {}).reduce((a, b) => a + b, 0);
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-yks-cardAlt/40 transition";
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-medium text-yks-text">${ders} <span class="text-xs text-yks-muted">(${maxQ})</span></td>
+                    <td class="py-2 px-2 text-center">
+                        <input type="number" min="0" max="${maxQ}" placeholder="0" data-ders="${ders}" data-kind="d" oninput="recalcExamNets()" class="w-16 bg-yks-card border border-yks-border rounded-lg px-2 py-1 text-center text-sm text-yks-text focus:border-yks-primary outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        <input type="number" min="0" max="${maxQ}" placeholder="0" data-ders="${ders}" data-kind="y" oninput="recalcExamNets()" class="w-16 bg-yks-card border border-yks-border rounded-lg px-2 py-1 text-center text-sm text-yks-text focus:border-yks-red outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-center font-bold text-yks-teal" id="net-cell-${ders.replace(/\s+/g, '-')}">0.00</td>
+                    <td class="py-2 px-4 text-right">
+                        <button type="button" onclick="openTopicErrorModal('${ders}')" id="err-btn-${ders.replace(/\s+/g, '-')}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${errCount > 0 ? 'bg-yks-pink/20 text-yks-pink border border-yks-pink/40' : 'bg-yks-cardAlt text-yks-blue hover:bg-yks-border'} transition">
+                            ${errCount > 0 ? `Konular (${errCount})` : 'Konular ▸'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            recalcExamNets();
+        }
+
+        function recalcExamNets() {
+            const type = document.getElementById("exam-type").value;
+            const subjects = type === "TYT" ? TYT_DERSLER : AYT_DERSLER;
+            let total = 0;
+
+            subjects.forEach(ders => {
+                const d = parseInt(document.querySelector(`input[data-ders="${ders}"][data-kind="d"]`)?.value || 0) || 0;
+                const y = parseInt(document.querySelector(`input[data-ders="${ders}"][data-kind="y"]`)?.value || 0) || 0;
+                const netCell = document.getElementById(`net-cell-${ders.replace(/\s+/g, '-')}`);
+                if (d + y > DERS_SORU[ders]) {
+                    netCell.textContent = "Hata";
+                    netCell.className = "py-2 px-2 text-center font-bold text-yks-red";
+                } else {
+                    const net = d - (y / 4.0);
+                    netCell.textContent = net.toFixed(2);
+                    netCell.className = "py-2 px-2 text-center font-bold text-yks-teal";
+                    if (d > 0 || y > 0) total += net;
+                }
+            });
+            document.getElementById("exam-total-net").textContent = total.toFixed(2);
+        }
+
+        function openTopicErrorModal(ders) {
+            currentEditingTopicSubject = ders;
+            document.getElementById("topic-error-title").textContent = `${ders} — Yanlış / Boş Konular`;
+            const list = document.getElementById("topic-error-list");
+            list.innerHTML = "";
+            const saved = tempTopicErrors[ders] || {};
+
+            KONULAR[ders].forEach(konu => {
+                const val = saved[konu] || 0;
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between bg-yks-bg px-3 py-2 rounded-xl border border-yks-border";
+                row.innerHTML = `
+                    <span class="text-xs text-yks-text font-medium pr-2">${konu}</span>
+                    <input type="number" min="0" max="${DERS_SORU[ders]}" value="${val}" data-konu="${konu}" class="topic-err-input w-16 bg-yks-card border border-yks-border rounded-lg px-2 py-1 text-center text-xs text-yks-text">
+                `;
+                list.appendChild(row);
+            });
+            document.getElementById("topic-error-modal").classList.remove("hidden");
+        }
+
+        function closeTopicErrorModal() {
+            document.getElementById("topic-error-modal").classList.add("hidden");
+        }
+
+        function saveTopicErrors() {
+            const ders = currentEditingTopicSubject;
+            const obj = {};
+            let total = 0;
+            document.querySelectorAll(".topic-err-input").forEach(inp => {
+                const val = parseInt(inp.value || 0) || 0;
+                if (val > 0) {
+                    obj[inp.dataset.konu] = val;
+                    total += val;
+                }
+            });
+            tempTopicErrors[ders] = obj;
+            const btn = document.getElementById(`err-btn-${ders.replace(/\s+/g, '-')}`);
+            if (btn) {
+                btn.textContent = total > 0 ? `Konular (${total})` : "Konular ▸";
+                btn.className = total > 0
+                    ? "px-2.5 py-1 rounded-lg text-xs font-semibold bg-yks-pink/20 text-yks-pink border border-yks-pink/40 transition"
+                    : "px-2.5 py-1 rounded-lg text-xs font-semibold bg-yks-cardAlt text-yks-blue hover:bg-yks-border transition";
+            }
+            closeTopicErrorModal();
+        }
+
+        function saveExam() {
+            const tur = document.getElementById("exam-type").value;
+            const kapsam = document.getElementById("exam-scope").value;
+            const tarih = document.getElementById("exam-date").value || todayISO();
+            const subjects = tur === "TYT" ? TYT_DERSLER : AYT_DERSLER;
+            const netler = {};
+            let totalNet = 0;
+
+            for (const ders of subjects) {
+                const d = parseInt(document.querySelector(`input[data-ders="${ders}"][data-kind="d"]`).value || 0) || 0;
+                const y = parseInt(document.querySelector(`input[data-ders="${ders}"][data-kind="y"]`).value || 0) || 0;
+                if (d < 0 || y < 0 || d + y > DERS_SORU[ders]) {
+                    showToast(`${ders}: Doğru + Yanlış en fazla ${DERS_SORU[ders]} olabilir.`, "⚠️");
+                    return;
+                }
+                if (d > 0 || y > 0) {
+                    const n = Number((d - y / 4.0).toFixed(2));
+                    netler[ders] = n;
+                    totalNet += n;
+                }
+            }
+
+            if (Object.keys(netler).length === 0) {
+                showToast("En az bir ders için doğru veya yanlış girin.", "⚠️");
+                return;
+            }
+
+            totalNet = Number(totalNet.toFixed(2));
+            const data = getActiveUserData();
+            const cleanErrors = {};
+            Object.entries(tempTopicErrors).forEach(([ders, topics]) => {
+                if (Object.keys(topics).length > 0) {
+                    cleanErrors[ders] = topics;
+                }
+            });
+
+            data.denemeler.push({
+                tarih, tur, kapsam, netler, toplam: totalNet, konu_hata: cleanErrors
+            });
+            saveActiveUserData(data);
+
+            Object.entries(cleanErrors).forEach(([ders, topics]) => {
+                Object.entries(topics).forEach(([konu, count]) => {
+                    if (count > 0) addRepetitionTopic(ders, konu, `${tur} Deneme yanlışı (${count})`);
+                });
+            });
+
+            closeExamModal();
+            switchTab("panel");
+            showToast(`${tur} denemesi kaydedildi (${totalNet.toFixed(2)} net).`);
+        }
+
+        // ======================================================================
+        //  3. HAFTALIK PROGRAM (7x5 TABLO + TAMAMLANDI İŞARETLEME)
+        // ======================================================================
+        function generateWeeklyPlan() {
+            const data = getActiveUserData();
+            const weakTyt = getWeakTopics("TYT", data).slice(0, 15);
+            const weakAyt = getWeakTopics("AYT", data).slice(0, 15);
+            const allWeak = getWeakTopics(null, data);
+            const rates = getSubjectRates(data);
+            const weakestSub = Object.keys(rates).length
+                ? Object.entries(rates).sort((a, b) => a[1] - b[1])[0][0]
+                : (allWeak[0] ? allWeak[0].ders : "TYT Matematik");
+
+            const usage = {};
+            const pickTopic = (pool, fallback, excludeDers = null) => {
+                if (pool.length === 0) pool.push(...fallback.slice(0, 15));
+                let candidates = pool.map((_, idx) => idx).filter(i => pool[i].ders !== excludeDers);
+                if (candidates.length === 0) candidates = [0];
+                candidates.sort((a, b) => (usage[pool[a].ders] || 0) - (usage[pool[b].ders] || 0));
+                const chosen = pool.splice(candidates[0], 1)[0];
+                usage[chosen.ders] = (usage[chosen.ders] || 0) + 1;
+                return chosen;
+            };
+
+            const rows = [[], [], [], [], []];
+            let prevTopic = allWeak[0] || { ders: "TYT Matematik", konu: "Problemler", level: 0 };
+
+            for (let g = 0; g < 5; g++) {
+                const t1 = pickTopic(weakTyt, getWeakTopics("TYT", data));
+                const t2 = pickTopic(weakAyt, getWeakTopics("AYT", data), t1.ders);
+                rows[0].push({ zaman: "16:00–17:00", baslik: t1.ders, alt: `${t1.konu} • ${SEVIYELER[t1.level]}`, dk: 60, soru: 0, tur: "normal" });
+                rows[1].push({ zaman: "17:15–18:30", baslik: t2.ders, alt: `${t2.konu} • ${SEVIYELER[t2.level]}`, dk: 75, soru: 0, tur: "normal" });
+                rows[2].push({ zaman: "19:00–20:00", baslik: "YKS Konu Testi", alt: `${t1.konu}: 20 soru, ${t2.konu}: 20 soru`, dk: 60, soru: 40, tur: "normal" });
+                rows[3].push({ zaman: "20:15–20:45", baslik: "Yanlış Defteri", alt: `Tekrar: ${prevTopic.konu}`, dk: 30, soru: 0, tur: "normal" });
+                prevTopic = t2;
+            }
+
+            const cAyt = pickTopic(weakAyt, getWeakTopics("AYT", data));
+            rows[0].push({ zaman: "09:30–12:15", baslik: "TYT Genel Deneme", alt: "165 dk • 120 soru", dk: 165, soru: 120, tur: "deneme" });
+            rows[1].push({ zaman: "13:15–14:30", baslik: "TYT Deneme Analizi", alt: "Yanlışları konulara ayır", dk: 75, soru: 0, tur: "normal" });
+            rows[2].push({ zaman: "15:00–16:30", baslik: cAyt.ders, alt: `AYT Soru: ${cAyt.konu}`, dk: 90, soru: 35, tur: "normal" });
+            rows[3].push({ zaman: "16:45–17:30", baslik: "Yanlışları Yeniden Çöz", alt: "TYT yanlış/boş soruları", dk: 45, soru: 25, tur: "normal" });
+
+            const pTyt = pickTopic(weakTyt, getWeakTopics("TYT", data));
+            rows[0].push({ zaman: "09:30–12:30", baslik: "AYT Genel Deneme", alt: "180 dk • 80 soru", dk: 180, soru: 80, tur: "deneme" });
+            rows[1].push({ zaman: "13:30–14:45", baslik: "AYT Deneme Analizi", alt: "Eksik AYT konularını ekle", dk: 75, soru: 0, tur: "normal" });
+            rows[2].push({ zaman: "15:00–16:15", baslik: "Branş Denemesi", alt: `${weakestSub} (${DERS_SORU[weakestSub]} soru)`, dk: 75, soru: DERS_SORU[weakestSub], tur: "deneme" });
+            rows[3].push({ zaman: "16:30–17:30", baslik: "Haftalık Genel Tekrar", alt: `${pTyt.konu} & ${prevTopic.konu}`, dk: 60, soru: 0, tur: "normal" });
+
+            const routines = [
+                { z: "08:30–09:20", b: "Paragraf + Problem", a: "30 Paragraf + 20 Problem", dk: 50, s: 50 },
+                { z: "08:30–09:20", b: "Paragraf + Problem", a: "30 Paragraf + 20 Problem", dk: 50, s: 50 },
+                { z: "08:30–09:20", b: "Paragraf + Dil Bilgisi", a: "30 Paragraf + 20 Dil Bilgisi", dk: 45, s: 50 },
+                { z: "08:30–09:20", b: "Geometri Rutini", a: "25 Geometri sorusu", dk: 40, s: 25 },
+                { z: "08:30–09:20", b: "Paragraf + Fen Karma", a: "25 Paragraf + 20 Fen sorusu", dk: 45, s: 45 },
+                { z: "19:30–20:00", b: "Sosyal Hızlı Tekrar", a: "20 Tarih/Coğrafya/Felsefe", dk: 30, s: 20 },
+                { z: "18:00–18:20", b: "Haftalık Değerlendirme", a: "Hedef ve plan kontrolü", dk: 20, s: 0 }
+            ];
+            routines.forEach(r => rows[4].push({ zaman: r.z, baslik: r.b, alt: r.a, dk: r.dk, soru: r.s, tur: "normal" }));
+
+            const totalDk = rows.flat().reduce((acc, c) => acc + c.dk, 0);
+            const totalSoru = rows.flat().reduce((acc, c) => acc + c.soru, 0);
+
+            return {
+                hafta: getWeekId(),
+                satirlar: PROGRAM_SATIRLARI.map((ad, i) => ({ ad, hucreler: rows[i] })),
+                ozet: {
+                    toplam_dk: totalDk,
+                    toplam_soru: totalSoru,
+                    oncelik: allWeak.slice(0, 4).map(x => `${KISA[x.ders]} › ${x.konu}`)
+                }
+            };
+        }
+
+        function renderProgramView(container, forceRegen = false) {
+            const data = getActiveUserData();
+            if (forceRegen || !data.program_takip || !data.program_takip.plan) {
+                data.program_takip = {
+                    hafta: getWeekId(),
+                    plan: generateWeeklyPlan(),
+                    yapildi: []
+                };
+                saveActiveUserData(data);
+            }
+
+            const plan = data.program_takip.plan;
+            const doneSet = new Set(data.program_takip.yapildi || []);
+            const totalBlocks = 35;
+            const donePercent = Math.round((doneSet.size / totalBlocks) * 100);
+
+            container.innerHTML = `
+                <div class="max-w-7xl mx-auto space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-yks-text">🗓️ Haftalık Program (TYT & AYT)</h2>
+                            <p class="text-xs text-yks-muted mt-0.5">Bloğa tıklayarak tamamlandı (✓) olarak işaretleyebilirsiniz.</p>
+                        </div>
+                        <button type="button" onclick="renderProgramView(document.getElementById('main-content'), true); showToast('Haftalık program yeniden oluşturuldu.')" class="px-4 py-2 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-xs font-bold text-yks-text border border-yks-border transition flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yeniden Oluştur
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted">Planlanan Süre</div>
+                            <div class="text-lg font-extrabold text-yks-primary mt-1">${formatDuration(plan.ozet.toplam_dk)}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted">Hedef Soru</div>
+                            <div class="text-lg font-extrabold text-yks-blue mt-1">${plan.ozet.toplam_soru} Soru</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="text-yks-muted">Haftalık İlerleme</span>
+                                <span class="font-bold text-yks-teal">${doneSet.size}/${totalBlocks} (%${donePercent})</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-yks-bg rounded-full overflow-hidden mt-2">
+                                <div class="h-full bg-yks-teal transition-all duration-300" style="width: ${donePercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yks-card border border-yks-border rounded-2xl overflow-x-auto shadow-xl">
+                        <table class="w-full min-w-[920px] border-collapse text-left">
+                            <thead>
+                                <tr class="bg-yks-cardAlt border-b border-yks-border text-xs font-bold text-yks-text">
+                                    <th class="p-3 w-40 border-r border-yks-border">Blok</th>
+                                    ${GUNLER.map(g => `<th class="p-3 text-center border-r border-yks-border last:border-r-0">${g}</th>`).join("")}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-yks-border">
+                                ${plan.satirlar.map((satir, rIdx) => `
+                                    <tr>
+                                        <td class="p-3 bg-yks-cardAlt/40 font-bold text-xs text-yks-text border-r border-yks-border align-top">${satir.ad}</td>
+                                        ${satir.hucreler.map((hc, gIdx) => {
+                                            const cellKey = `${gIdx}-${rIdx}`;
+                                            const isDone = doneSet.has(cellKey);
+                                            const isDeneme = hc.tur === "deneme";
+                                            return `
+                                                <td onclick="toggleProgramCell('${cellKey}')" class="p-2.5 border-r border-yks-border last:border-r-0 align-top cursor-pointer transition select-none ${isDone ? 'bg-yks-teal/15' : (isDeneme ? 'bg-yks-orange/10 hover:bg-yks-orange/20' : 'hover:bg-yks-cardAlt/60')}">
+                                                    <div class="flex items-center justify-between text-[10px] text-yks-muted mb-1">
+                                                        <span>${hc.zaman}</span>
+                                                        <span class="font-bold text-sm ${isDone ? 'text-yks-teal' : 'text-yks-muted'}">${isDone ? '✓' : '○'}</span>
+                                                    </div>
+                                                    <div class="text-xs font-bold ${isDone ? 'line-through text-yks-muted' : 'text-yks-text'}">${hc.baslik}</div>
+                                                    <div class="text-[11px] text-yks-muted mt-0.5 leading-snug">${hc.alt}</div>
+                                                </td>
+                                            `;
+                                        }).join("")}
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function toggleProgramCell(key) {
+            const data = getActiveUserData();
+            const list = data.program_takip.yapildi || [];
+            const idx = list.indexOf(key);
+            if (idx > -1) list.splice(idx, 1);
+            else list.push(key);
+            data.program_takip.yapildi = list;
+            saveActiveUserData(data);
+            renderProgramView(document.getElementById("main-content"), false);
+        }
+
+        // ======================================================================
+        //  4. KONU TAKİBİ (TYT & AYT)
+        // ======================================================================
+        function renderTopicTrackerView(container) {
+            const data = getActiveUserData();
+            const subjects = selectedTopicType === "TYT" ? TYT_DERSLER : AYT_DERSLER;
+            if (!subjects.includes(selectedTopicSubject)) selectedTopicSubject = subjects[0];
+
+            const topics = KONULAR[selectedTopicSubject];
+            const savedLevels = (data.konular && data.konular[selectedTopicSubject]) || {};
+            const totalPoints = topics.reduce((acc, k) => acc + (savedLevels[k] || 0), 0);
+            const masteryPercent = Math.round((totalPoints / (topics.length * 4)) * 100);
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-yks-text">📚 Konu Takibi (TYT & AYT)</h2>
+                        <p class="text-xs text-yks-muted mt-0.5">Her konu için mevcut seviyenizi seçin; hakimiyet yüzdeniz otomatik hesaplansın.</p>
+                    </div>
+
+                    <div class="bg-yks-card border border-yks-border rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <select onchange="changeTopicTrackerType(this.value)" class="bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2 text-sm font-bold text-yks-text focus:border-yks-primary outline-none">
+                                <option value="TYT" ${selectedTopicType === "TYT" ? "selected" : ""}>TYT Dersleri</option>
+                                <option value="AYT" ${selectedTopicType === "AYT" ? "selected" : ""}>AYT Dersleri</option>
+                            </select>
+
+                            <select onchange="changeTopicTrackerSubject(this.value)" class="bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2 text-sm font-bold text-yks-text focus:border-yks-primary outline-none">
+                                ${subjects.map(d => `<option value="${d}" ${d === selectedTopicSubject ? "selected" : ""}>${d}</option>`).join("")}
+                            </select>
+
+                            <div class="ml-auto flex items-center gap-2">
+                                <span class="text-xs text-yks-muted">Hakimiyet:</span>
+                                <span class="text-base font-extrabold text-yks-teal">%${masteryPercent}</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-3 bg-yks-bg rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-yks-primary to-yks-teal transition-all duration-300" style="width: ${masteryPercent}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yks-card border border-yks-border rounded-2xl divide-y divide-yks-border overflow-hidden">
+                        ${topics.map(konu => {
+                            const lvl = savedLevels[konu] || 0;
+                            const badgeColors = [
+                                "bg-yks-bg text-yks-muted border-yks-border",
+                                "bg-yks-red/20 text-yks-red border-yks-red/40",
+                                "bg-yks-orange/20 text-yks-orange border-yks-orange/40",
+                                "bg-yks-blue/20 text-yks-blue border-yks-blue/40",
+                                "bg-yks-teal/20 text-yks-teal border-yks-teal/40"
+                            ];
+                            return `
+                                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-yks-cardAlt/30 transition">
+                                    <span class="text-sm font-medium text-yks-text">${konu}</span>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${SEVIYELER.map((sLabel, idx) => `
+                                            <button type="button" onclick="setTopicLevel('${selectedTopicSubject}', '${konu.replace(/'/g, "\\'")}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${lvl === idx ? badgeColors[idx] : 'bg-yks-bg/50 text-yks-muted border-transparent hover:border-yks-border'}">
+                                                ${sLabel}
+                                            </button>
+                                        `).join("")}
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeTopicTrackerType(val) {
+            selectedTopicType = val;
+            selectedTopicSubject = val === "TYT" ? TYT_DERSLER[0] : AYT_DERSLER[0];
+            renderTopicTrackerView(document.getElementById("main-content"));
+        }
+
+        function changeTopicTrackerSubject(val) {
+            selectedTopicSubject = val;
+            renderTopicTrackerView(document.getElementById("main-content"));
+        }
+
+        function setTopicLevel(ders, konu, levelIdx) {
+            const data = getActiveUserData();
+            if (!data.konular) data.konular = {};
+            if (!data.konular[ders]) data.konular[ders] = {};
+            data.konular[ders][konu] = levelIdx;
+            saveActiveUserData(data);
+            renderTopicTrackerView(document.getElementById("main-content"));
+        }
+
+        // ======================================================================
+        //  5. ÖĞRENME HAFIZASI (1, 3, 7, 14, 30 GÜN ARALIKLI TEKRAR)
+        // ======================================================================
+        function renderMemoryView(container) {
+            const data = getActiveUserData();
+            const { due, upcoming } = getRepetitionStatus(data);
+            const today = todayISO();
+            const sorted = [...(data.tekrarlar || [])].sort((a, b) => (a.sonraki || "9999").localeCompare(b.sonraki || "9999"));
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-5">
+                    <div class="bg-yks-card border border-yks-border rounded-2xl p-5">
+                        <h2 class="text-xl font-bold text-yks-text">🧠 Öğrenme Hafızası (Aralıklı Tekrar: 1, 3, 7, 14, 30 Gün)</h2>
+                        <p class="text-xs text-yks-muted mt-1">Denemelerde yanlış/boş işaretlediğiniz konular veya elle eklediğiniz konular burada listelenir.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-yks-card border border-yks-pink/40 rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted">Bugün Tekrarlanacak</div>
+                            <div class="text-2xl font-extrabold text-yks-pink mt-1">${due.length}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted">Takvimde Bekleyen</div>
+                            <div class="text-2xl font-extrabold text-yks-blue mt-1">${upcoming.length}</div>
+                        </div>
+                        <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
+                            <div class="text-xs text-yks-muted">Toplam Tekrar Konusu</div>
+                            <div class="text-2xl font-extrabold text-yks-primary mt-1">${sorted.length}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yks-card border border-yks-border rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <select id="mem-ders" onchange="updateMemoryTopicSelect()" class="bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-xs font-bold text-yks-text outline-none">
+                            ${DERSLER.map(d => `<option value="${d}">${d}</option>`).join("")}
+                        </select>
+                        <select id="mem-konu" class="flex-1 bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-xs font-medium text-yks-text outline-none">
+                            ${KONULAR[DERSLER[0]].map(k => `<option value="${k}">${k}</option>`).join("")}
+                        </select>
+                        <button type="button" onclick="manualAddMemoryTopic()" class="px-5 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white text-xs font-bold transition">
+                            + KONU EKLE
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${sorted.length === 0 ? `
+                            <div class="bg-yks-card border border-yks-border rounded-2xl p-8 text-center text-sm text-yks-muted">
+                                Henüz tekrar listenizde konu bulunmuyor. Yukarıdan konu ekleyebilir veya deneme girerken yanlış/boş konu işaretleyebilirsiniz.
+                            </div>
+                        ` : sorted.map(item => {
+                            const isDue = (item.sonraki || "9999") <= today;
+                            const stageIdx = Math.min(item.asama || 0, TEKRAR_ARALIKLARI.length - 1);
+                            return `
+                                <div class="p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isDue ? 'bg-yks-pink/10 border-yks-pink/40' : 'bg-yks-card border-yks-border'}">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isDue ? 'bg-yks-pink text-yks-bg' : 'bg-yks-cardAlt text-yks-blue'}">
+                                                ${isDue ? 'BUGÜN TEKRARLA' : `Sonraki: ${item.sonraki}`}
+                                            </span>
+                                            <span class="text-sm font-bold text-yks-text">${item.ders} › ${item.konu}</span>
+                                        </div>
+                                        <div class="text-xs text-yks-muted mt-1">
+                                            Aşama: <strong class="text-yks-text">${stageIdx + 1}/5</strong> (Sonraki aralık: ${TEKRAR_ARALIKLARI[stageIdx]} gün) • ${item.kaynak || ""}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" onclick="completeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-yks-teal hover:bg-yks-teal/80 text-yks-bg font-extrabold text-xs transition">
+                                            Tekrar Ettim
+                                        </button>
+                                        <button type="button" onclick="removeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-yks-red/20 hover:bg-yks-red text-yks-red hover:text-white text-xs font-bold transition">
+                                            Kaldır
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateMemoryTopicSelect() {
+            const ders = document.getElementById("mem-ders").value;
+            document.getElementById("mem-konu").innerHTML = KONULAR[ders].map(k => `<option value="${k}">${k}</option>`).join("");
+        }
+
+        function manualAddMemoryTopic() {
+            const ders = document.getElementById("mem-ders").value;
+            const konu = document.getElementById("mem-konu").value;
+            addRepetitionTopic(ders, konu, "Elle eklendi");
+            renderMemoryView(document.getElementById("main-content"));
+            showToast(`${konu} tekrar listesine eklendi.`);
+        }
+
+        function completeRepetition(ders, konu) {
+            const data = getActiveUserData();
+            const item = (data.tekrarlar || []).find(x => x.ders === ders && x.konu === konu);
+            if (!item) return;
+            const stage = Math.min(item.asama || 0, TEKRAR_ARALIKLARI.length - 1);
+            const nextDays = TEKRAR_ARALIKLARI[stage];
+            item.son_tekrar = todayISO();
+            item.sonraki = todayISO(nextDays);
+            item.asama = Math.min(stage + 1, TEKRAR_ARALIKLARI.length - 1);
+            saveActiveUserData(data);
+            renderMemoryView(document.getElementById("main-content"));
+            showToast(`Bir sonraki tekrar ${nextDays} gün sonraya (${item.sonraki}) planlandı.`);
+        }
+
+        function removeRepetition(ders, konu) {
+            const data = getActiveUserData();
+            data.tekrarlar = (data.tekrarlar || []).filter(x => !(x.ders === ders && x.konu === konu));
+            saveActiveUserData(data);
+            renderMemoryView(document.getElementById("main-content"));
+            showToast("Konu kaldırıldı.", "🗑️");
+        }
+
+        // ======================================================================
+        //  6. SAYAÇ & ODAKLANMA + YÜZEN MİNİ SAYAÇ
+        // ======================================================================
+        function formatTimerClock(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateMiniTimerVisibility() {
+            const widget = document.getElementById("mini-timer-widget");
+            if (currentSession && currentSession.role !== "ogretmen" && currentTab !== "sayac" && timerState.startedOnce) {
+                widget.classList.remove("hidden");
+            } else {
+                widget.classList.add("hidden");
+            }
+        }
+
+        function updateTimerDOM() {
+            const clockStr = formatTimerClock(timerState.remSec);
+            const ratio = Math.max(0, timerState.remSec / Math.max(1, timerState.totalSec));
+            const isWork = timerState.mode === "Çalışma";
+            const strokeColor = isWork ? "#6c63ff" : "#38bdf8";
+
+            const bigClock = document.getElementById("big-timer-clock");
+            if (bigClock) {
+                bigClock.textContent = clockStr;
+                const bigArc = document.getElementById("big-timer-arc");
+                const circ = 2 * Math.PI * 105;
+                bigArc.style.strokeDashoffset = circ * (1 - ratio);
+                bigArc.style.stroke = strokeColor;
+
+                document.getElementById("big-timer-mode").textContent = `${timerState.mode.toUpperCase()} • ${timerState.running ? 'ÇALIŞIYOR' : 'HAZIR'}`;
+                document.getElementById("big-timer-toggle").textContent = timerState.running ? "DURAKLAT" : (timerState.startedOnce ? "DEVAM ET" : "BAŞLAT");
+            }
+
+            const miniTime = document.getElementById("mini-timer-time");
+            if (miniTime) {
+                miniTime.textContent = clockStr;
+                document.getElementById("mini-timer-subject").textContent = `${KISA[timerState.subject] || timerState.subject} • ${timerState.mode}`;
+                const miniArc = document.getElementById("mini-timer-arc");
+                const miniCirc = 2 * Math.PI * 16;
+                miniArc.style.strokeDashoffset = miniCirc * (1 - ratio);
+                miniArc.style.stroke = strokeColor;
+                document.getElementById("mini-timer-toggle").innerHTML = timerState.running
+                    ? '<i data-lucide="pause" class="w-4 h-4"></i>'
+                    : '<i data-lucide="play" class="w-4 h-4"></i>';
+                lucide.createIcons();
+            }
+        }
+
+        function toggleTimer() {
+            timerState.running = !timerState.running;
+            if (timerState.running) {
+                timerState.startedOnce = true;
+                clearInterval(timerState.intervalId);
+                timerState.intervalId = setInterval(() => {
+                    if (!timerState.running) return;
+                    timerState.remSec--;
+                    updateTimerDOM();
+                    if (timerState.remSec <= 0) finishTimerBlock();
+                }, 1000);
+            } else {
+                clearInterval(timerState.intervalId);
+            }
+            updateTimerDOM();
+        }
+
+        function resetTimer() {
+            clearInterval(timerState.intervalId);
+            timerState.running = false;
+            timerState.startedOnce = false;
+            timerState.mode = "Çalışma";
+            timerState.totalSec = timerState.workMin * 60;
+            timerState.remSec = timerState.totalSec;
+            updateTimerDOM();
+            updateMiniTimerVisibility();
+        }
+
+        function recordStudyMinutes(mins) {
+            if (mins < 1) return;
+            const data = getActiveUserData();
+            data.calisma = data.calisma || [];
+            data.calisma.push({ tarih: todayISO(), ders: timerState.subject, dakika: mins });
+            saveActiveUserData(data);
+        }
+
+        function finishTimerBlock() {
+            clearInterval(timerState.intervalId);
+            timerState.running = false;
+            if (timerState.mode === "Çalışma") {
+                const mins = Math.floor(timerState.totalSec / 60);
+                recordStudyMinutes(mins);
+                timerState.completedBlocks++;
+                showToast(`${mins} dk ${timerState.subject} çalışması kaydedildi.`);
+                if (timerState.completedBlocks % timerState.targetCycles === 0) {
+                    timerState.mode = "Uzun Mola";
+                    timerState.totalSec = timerState.longBreakMin * 60;
+                } else {
+                    timerState.mode = "Mola";
+                    timerState.totalSec = timerState.breakMin * 60;
+                }
+            } else {
+                timerState.mode = "Çalışma";
+                timerState.totalSec = timerState.workMin * 60;
+                showToast("Mola sona erdi.");
+            }
+            timerState.remSec = timerState.totalSec;
+            if (currentTab === "sayac") renderTimerView(document.getElementById("main-content"));
+            else updateTimerDOM();
+        }
+
+        function finishTimerEarly() {
+            if (timerState.mode !== "Çalışma") {
+                showToast("Şu an mola modundasınız.", "ℹ️");
+                return;
+            }
+            const elapsedMins = Math.floor((timerState.totalSec - timerState.remSec) / 60);
+            if (elapsedMins < 1) {
+                showToast("Kaydedilecek en az 1 dakikalık süre olmalı.", "⚠️");
+                return;
+            }
+            recordStudyMinutes(elapsedMins);
+            timerState.completedBlocks++;
+            resetTimer();
+            renderTimerView(document.getElementById("main-content"));
+            showToast(`${elapsedMins} dk çalışma kaydedildi.`);
+        }
+
+        function renderTimerView(container) {
+            const data = getActiveUserData();
+            const todayMins = (data.calisma || []).filter(c => c.tarih === todayISO()).reduce((a, b) => a + (b.dakika || 0), 0);
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-yks-text">⏱️ Sayaç & Odaklanma</h2>
+                        <p class="text-xs text-yks-muted mt-0.5">Başka bir sekmeye geçerseniz sağ alt köşede küçük Mini Sayaç görünür.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-yks-card border border-yks-border rounded-2xl p-5 space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-yks-muted mb-1.5">Ders Seçimi</label>
+                                    <select onchange="timerState.subject = this.value; updateTimerDOM();" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-yks-text outline-none focus:border-yks-primary">
+                                        ${DERSLER.map(d => `<option value="${d}" ${d === timerState.subject ? 'selected' : ''}>${d}</option>`).join("")}
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] text-yks-muted mb-1">Çalışma (dk)</label>
+                                        <input type="number" id="inp-work-min" min="1" max="180" value="${timerState.workMin}" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-yks-muted mb-1">Mola (dk)</label>
+                                        <input type="number" id="inp-break-min" min="1" max="60" value="${timerState.breakMin}" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-yks-muted mb-1">Uzun Mola</label>
+                                        <input type="number" id="inp-long-min" min="5" max="60" value="${timerState.longBreakMin}" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3 py-2 text-sm text-yks-text">
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="applyTimerSettings()" class="w-full py-2.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-xs font-bold text-yks-text border border-yks-border transition">
+                                    SÜRELERİ UYGULA
+                                </button>
+                            </div>
+
+                            <div class="bg-yks-card border border-yks-border rounded-2xl p-5">
+                                <h3 class="text-sm font-bold text-yks-text mb-1">Bugünün Çalışması</h3>
+                                <div class="text-sm font-bold text-yks-teal">
+                                    Tamamlanan Blok: ${timerState.completedBlocks} • Bugün: ${formatDuration(todayMins)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-yks-card border border-yks-border rounded-2xl p-6 flex flex-col items-center justify-center">
+                            <div id="big-timer-mode" class="text-xs font-extrabold tracking-widest text-yks-blue mb-4">ÇALIŞMA • HAZIR</div>
+                            <div class="relative w-60 h-60 flex items-center justify-center">
+                                <svg class="w-60 h-60 transform -rotate-90">
+                                    <circle cx="120" cy="120" r="105" stroke="#334155" stroke-width="12" fill="transparent" />
+                                    <circle id="big-timer-arc" cx="120" cy="120" r="105" stroke="#6c63ff" stroke-width="12" fill="transparent" stroke-dasharray="659.7" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-500" />
+                                </svg>
+                                <div id="big-timer-clock" class="absolute text-5xl font-extrabold text-yks-text tracking-tight">40:00</div>
+                            </div>
+
+                            <div class="flex items-center gap-3 mt-6">
+                                <button type="button" onclick="resetTimer()" class="px-5 py-2.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-xs font-bold text-yks-text transition">
+                                    SIFIRLA
+                                </button>
+                                <button type="button" id="big-timer-toggle" onclick="toggleTimer()" class="px-8 py-2.5 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-sm font-extrabold text-white shadow-lg shadow-yks-primary/30 transition">
+                                    BAŞLAT
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="finishTimerEarly()" class="mt-3 px-6 py-2 rounded-xl bg-yks-orange/20 hover:bg-yks-orange text-yks-orange hover:text-yks-bg text-xs font-bold transition">
+                                ERKEN BİTİR VE KAYDET
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            updateTimerDOM();
+        }
+
+        function applyTimerSettings() {
+            const w = parseInt(document.getElementById("inp-work-min").value) || 40;
+            const b = parseInt(document.getElementById("inp-break-min").value) || 10;
+            const l = parseInt(document.getElementById("inp-long-min").value) || 15;
+            timerState.workMin = Math.max(1, Math.min(180, w));
+            timerState.breakMin = Math.max(1, Math.min(60, b));
+            timerState.longBreakMin = Math.max(5, Math.min(60, l));
+            resetTimer();
+            showToast("Sayaç süreleri güncellendi.");
+        }
+
+        // ======================================================================
+        //  7. AI KOÇ (YEREL MOTOR + İSTEĞE BAĞLI OPENAI API ANAHTARI)
+        // ======================================================================
+        function renderAICoachView(container) {
+            const data = getActiveUserData();
+            if (!data.sohbet || data.sohbet.length === 0) {
+                const welcome = currentSession.role === "mezun"
+                    ? `Merhaba ${currentSession.fullName}! Mezun senende netlerini hızla yükseltmek için buradayım. Deneme yorumu, zayıf konu analizi veya test sorusu isteyebilirsin.`
+                    : `Merhaba ${currentSession.fullName}! TYT ve AYT netlerin, konu eksikliklerin ve çalışma planın için buradayım. Aşağıdaki butonlardan seçebilir veya soru yazabilirsin.`;
+                data.sohbet = [{ rol: "koc", metin: welcome, tarih: todayISO(), saat: nowTimeStr() }];
+                saveActiveUserData(data);
+            }
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto h-[calc(100vh-125px)] flex flex-col bg-yks-bg border border-yks-border rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="h-16 bg-yks-card border-b border-yks-border px-4 flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-yks-primary flex items-center justify-center text-lg">🤖</div>
+                            <div>
+                                <div class="font-bold text-sm text-yks-text">AI YKS Koçu</div>
+                                <div id="coach-status-text" class="text-[11px] text-yks-teal font-medium">
+                                    ${openaiKey ? "OpenAI API bağlı" : "Yerel Koç Motoru aktif"}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="setOpenAIKey()" class="px-3 py-1.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-xs font-semibold text-yks-text">
+                                🔑 API Anahtarı
+                            </button>
+                            <button type="button" onclick="clearChatHistory()" title="Sohbeti Temizle" class="p-2 rounded-xl bg-yks-cardAlt hover:bg-yks-red/20 text-yks-muted hover:text-yks-red transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages-box" class="flex-1 p-4 overflow-y-auto space-y-3">
+                        ${data.sohbet.map(m => renderChatBubbleHTML(m)).join("")}
+                    </div>
+
+                    <div class="px-4 py-2 bg-yks-bg border-t border-yks-border/50 flex items-center gap-2 overflow-x-auto shrink-0">
+                        <button type="button" onclick="sendChatMessage('Haftalık çalışma planı öner')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">📅 Plan</button>
+                        <button type="button" onclick="sendChatMessage('Netlerimi yorumla')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">📊 Net Yorumu</button>
+                        <button type="button" onclick="sendChatMessage('Zayıf konularım neler?')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">📉 Zayıf Konular</button>
+                        <button type="button" onclick="sendChatMessage('Bana test sorusu sor')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">🧩 Soru Sor</button>
+                        <button type="button" onclick="sendChatMessage('Bugün hangi tekrarlarım var?')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">🧠 Tekrarlar</button>
+                        <button type="button" onclick="sendChatMessage('Çalışma sürem ne durumda?')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">⏱️ Süre</button>
+                        <button type="button" onclick="sendChatMessage('Motivasyon verir misin?')" class="shrink-0 px-3 py-1.5 rounded-full bg-yks-card hover:bg-yks-primaryDark border border-yks-border text-xs font-medium text-yks-text transition">💪 Motivasyon</button>
+                    </div>
+
+                    <form onsubmit="handleChatSubmit(event)" class="p-3 bg-yks-card border-t border-yks-border flex items-center gap-2.5 shrink-0">
+                        <input type="text" id="chat-input" placeholder="Mesaj yazın veya A/B/C/D/E şıkkını girin..." class="flex-1 bg-yks-bg border border-yks-border rounded-xl px-4 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
+                        <button type="submit" class="w-11 h-11 rounded-full bg-yks-primary hover:bg-yks-primaryDark text-white flex items-center justify-center shadow-lg transition shrink-0">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            `;
+            scrollChatToBottom();
+        }
+
+        function renderChatBubbleHTML(m) {
+            const isMe = m.rol === "user";
+            return `
+                <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[82%] sm:max-w-[70%] px-4 py-2.5 text-sm leading-relaxed shadow ${isMe ? 'chat-bubble-me text-white' : 'chat-bubble-coach text-yks-text'}">
+                        <div class="whitespace-pre-line">${m.metin}</div>
+                        <div class="text-[10px] mt-1 text-right ${isMe ? 'text-indigo-200' : 'text-yks-muted'}">${m.saat || ''} ${isMe ? '✓✓' : ''}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function scrollChatToBottom() {
+            const box = document.getElementById("chat-messages-box");
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById("chat-input");
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = "";
+            sendChatMessage(text);
+        }
+
+        async function sendChatMessage(text) {
+            const data = getActiveUserData();
+            const t1 = nowTimeStr();
+            data.sohbet.push({ rol: "user", metin: text, tarih: todayISO(), saat: t1 });
+            saveActiveUserData(data);
+
+            const box = document.getElementById("chat-messages-box");
+            if (box) {
+                box.insertAdjacentHTML("beforeend", renderChatBubbleHTML({ rol: "user", metin: text, saat: t1 }));
+                scrollChatToBottom();
+            }
+
+            let reply = "";
+            if (openaiKey) {
+                try {
+                    const statusEl = document.getElementById("coach-status-text");
+                    if (statusEl) statusEl.textContent = "yazıyor...";
+                    const o = getSummaryStats(data);
+                    const weakStr = getWeakTopics(null, data).slice(0, 5).map(x => `${x.ders}/${x.konu}`).join(", ");
+                    const sysMsg = `Sen samimi ve net cevap veren bir AI YKS Eğitim Koçusun. Rol: ${currentSession.role}. Son TYT: ${o.lastTyt}, Son AYT: ${o.lastAyt}, Öncelikli konular: ${weakStr}. En fazla 5-6 cümle yaz.`;
+                    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openaiKey}` },
+                        body: JSON.stringify({
+                            model: "gpt-4o-mini",
+                            messages: [{ role: "system", content: sysMsg }, { role: "user", content: text }],
+                            max_tokens: 350
+                        })
+                    });
+                    const json = await resp.json();
+                    reply = json.choices?.[0]?.message?.content || generateLocalCoachReply(text, data);
+                } catch (err) {
+                    reply = generateLocalCoachReply(text, data);
+                }
+            } else {
+                reply = generateLocalCoachReply(text, data);
+            }
+
+            setTimeout(() => {
+                const updatedData = getActiveUserData();
+                const t2 = nowTimeStr();
+                updatedData.sohbet.push({ rol: "koc", metin: reply, tarih: todayISO(), saat: t2 });
+                saveActiveUserData(updatedData);
+                if (box) {
+                    box.insertAdjacentHTML("beforeend", renderChatBubbleHTML({ rol: "koc", metin: reply, saat: t2 }));
+                    scrollChatToBottom();
+                }
+                const statusEl = document.getElementById("coach-status-text");
+                if (statusEl) statusEl.textContent = openaiKey ? "OpenAI API bağlı" : "Yerel Koç Motoru aktif";
+            }, 250);
+        }
+
+        function generateLocalCoachReply(raw, data) {
+            const s = raw.toLowerCase();
+
+            if (pendingQuestion) {
+                const m = s.match(/^\s*([abcde])\)?\s*$/);
+                if (m) {
+                    const ans = m[1].toUpperCase();
+                    const q = pendingQuestion;
+                    pendingQuestion = null;
+                    return ans === q.dogru
+                        ? `✅ Doğru (${q.dogru})! ${q.aciklama}`
+                        : `❌ Yanlış. Doğru cevap ${q.dogru}. ${q.aciklama}`;
+                }
+            }
+
+            if (s.includes("soru") || s.includes("test")) {
+                const q = SORU_BANKASI[Math.floor(Math.random() * SORU_BANKASI.length)];
+                pendingQuestion = q;
+                return `🧩 ${q.ders}:\n${q.metin}\n${q.siklar.join("\n")}\n\nCevabını A, B, C, D veya E olarak yaz.`;
+            }
+
+            if (s.includes("tekrar")) {
+                const { due, upcoming } = getRepetitionStatus(data);
+                if (due.length > 0) {
+                    return "Bugün tekrar etmen gereken konular:\n" + due.map(x => `• ${x.ders} › ${x.konu}`).join("\n");
+                }
+                if (upcoming.length > 0) {
+                    return "Bugün gecikmiş tekrarın yok. Sıradaki tekrarlar:\n" + upcoming.slice(0, 5).map(x => `• ${x.ders} › ${x.konu} (${x.sonraki})`).join("\n");
+                }
+                return "Öğrenme Hafızanda henüz tekrar konusu bulunmuyor.";
+            }
+
+            if (s.includes("süre") || s.includes("çalışma")) {
+                const o = getSummaryStats(data);
+                const todayM = (data.calisma || []).filter(c => c.tarih === todayISO()).reduce((a, b) => a + (b.dakika || 0), 0);
+                return `Bugün ${formatDuration(todayM)}, toplamda ise ${formatDuration(o.totalMins)} çalışma kaydın var.`;
+            }
+
+            if (s.includes("zayıf") || s.includes("konu") || s.includes("eksik")) {
+                const top5 = getWeakTopics(null, data).slice(0, 5);
+                return "Öncelikli konular:\n" + top5.map((x, i) => `${i + 1}. ${x.ders} › ${x.konu} (${x.reason})`).join("\n");
+            }
+
+            if (s.includes("net") || s.includes("yorum") || s.includes("deneme")) {
+                return getLocalAnalysis(data).join("\n\n");
+            }
+
+            if (s.includes("plan") || s.includes("program")) {
+                const top3 = getWeakTopics(null, data).slice(0, 3);
+                return `Haftalık programında öne çıkan odaklar:\n• ${top3.map(x => `${x.ders} › ${x.konu}`).join("\n• ")}\n\nDetaylı tablo 'Haftalık Program' sekmesinde.`;
+            }
+
+            if (s.includes("motivasyon") || s.includes("moral") || s.includes("yoruldum")) {
+                return MOTIVASYON[Math.floor(Math.random() * MOTIVASYON.length)];
+            }
+
+            return "Şunları sorabilirsin: 'Plan', 'Net Yorumu', 'Zayıf Konular', 'Soru Sor', 'Tekrarlar', 'Süre' veya 'Motivasyon'.";
+        }
+
+        function setOpenAIKey() {
+            const val = prompt("Oturum içi OpenAI API anahtarı (isteğe bağlı):", openaiKey);
+            if (val !== null) {
+                openaiKey = val.trim();
+                renderAICoachView(document.getElementById("main-content"));
+                showToast(openaiKey ? "OpenAI API anahtarı ayarlandı." : "Yerel motor kullanılıyor.");
+            }
+        }
+
+        function clearChatHistory() {
+            const data = getActiveUserData();
+            data.sohbet = [];
+            saveActiveUserData(data);
+            pendingQuestion = null;
+            renderAICoachView(document.getElementById("main-content"));
+            showToast("Sohbet geçmişi temizlendi.", "🗑️");
+        }
+
+        // ======================================================================
+        //  8. MESAJLAR (ÖĞRENCİ / MEZUN GELEN KUTUSU)
+        // ======================================================================
+        function renderStudentMessagesView(container) {
+            const allMsgs = getMessagesList();
+            const myMsgs = allMsgs.filter(m => m.alici === currentSession.username).reverse();
+
+            // Okunmamışları okundu olarak işaretle
+            let changed = false;
+            allMsgs.forEach(m => {
+                if (m.alici === currentSession.username && !m.okundu) {
+                    m.okundu = true;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveMessagesList(allMsgs);
+                updateBadges();
+            }
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-yks-text">📨 Mesajlar</h2>
+                        <p class="text-xs text-yks-muted mt-0.5">Öğretmenlerinizden gelen mesajlar burada görüntülenir.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${myMsgs.length === 0 ? `
+                            <div class="bg-yks-card border border-yks-border rounded-2xl p-8 text-center text-sm text-yks-muted">
+                                Henüz gelen mesajınız yok.
+                            </div>
+                        ` : myMsgs.map(m => `
+                            <div class="bg-yks-card border border-yks-border rounded-2xl p-4 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-yks-blue">👨‍🏫 ${m.gonderenAd} (@${m.gonderen})</span>
+                                    <span class="text-yks-muted">${m.tarih} ${m.saat}</span>
+                                </div>
+                                <p class="text-sm text-yks-text whitespace-pre-line">${m.metin}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ======================================================================
+        //  9. RAPOR YAZDIR / İNDİR & JSON YEDEK / GERİ YÜKLEME
+        // ======================================================================
+        function renderReportAndBackupView(container) {
+            const data = getActiveUserData();
+            const o = getSummaryStats(data);
+            const topWeak = getWeakTopics(null, data).slice(0, 8);
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                        <div>
+                            <h2 class="text-xl font-bold text-yks-text">📄 Rapor Yazdır / İndir & JSON Yedek</h2>
+                            <p class="text-xs text-yks-muted mt-0.5">Raporunuzu yazdırabilir/PDF olarak kaydedebilir veya JSON yedek alabilirsiniz.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Yazdır / PDF
+                            </button>
+                            <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-yks-text border border-yks-border text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i> JSON İndir
+                            </button>
+                            <label class="px-4 py-2 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-yks-teal border border-yks-border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4"></i> JSON Yükle
+                                <input type="file" accept="application/json" onchange="restoreJsonBackup(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="print-area" class="bg-yks-card border border-yks-border rounded-2xl p-6 space-y-5">
+                        <div class="border-b border-yks-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-yks-text">AI YKS EĞİTİM KOÇU — ÖĞRENCİ RAPORU</h3>
+                                <p class="text-xs text-yks-muted">${currentSession.fullName} (${getRoleLabel(currentSession.role)}) • Tarih: ${todayISO()}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                                <div class="text-[11px] text-yks-muted">TYT Son / Ort.</div>
+                                <div class="text-sm font-bold text-yks-primary mt-0.5">${o.lastTyt !== null ? `${o.lastTyt.toFixed(2)} / ${o.avgTyt.toFixed(2)}` : "-"}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                                <div class="text-[11px] text-yks-muted">AYT Son / Ort.</div>
+                                <div class="text-sm font-bold text-yks-blue mt-0.5">${o.lastAyt !== null ? `${o.lastAyt.toFixed(2)} / ${o.avgAyt.toFixed(2)}` : "-"}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                                <div class="text-[11px] text-yks-muted">Hedefler (TYT / AYT)</div>
+                                <div class="text-sm font-bold text-yks-orange mt-0.5">${o.goalTyt} / ${o.goalAyt} net</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                                <div class="text-[11px] text-yks-muted">Toplam Çalışma</div>
+                                <div class="text-sm font-bold text-yks-teal mt-0.5">${formatDuration(o.totalMins)}</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-yks-muted mb-2">Öncelikli Konular</h4>
+                            <div class="space-y-1.5 text-xs">
+                                ${topWeak.map((w, i) => `
+                                    <div class="p-2.5 rounded-xl bg-yks-bg border border-yks-border flex items-center justify-between gap-2">
+                                        <span><strong>${i + 1}.</strong> ${w.ders} › ${w.konu} <span class="text-yks-muted">(${w.reason})</span></span>
+                                        <span class="font-bold text-yks-primary shrink-0">%${Math.round(w.score * 100)}</span>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-yks-muted mb-2">Deneme Listesi</h4>
+                            ${(data.denemeler || []).length === 0 ? `<p class="text-xs text-yks-muted">Kayıtlı deneme yok.</p>` : `
+                                <div class="space-y-1.5 text-xs">
+                                    ${[...data.denemeler].reverse().map(d => `
+                                        <div class="p-2.5 rounded-xl bg-yks-bg border border-yks-border flex items-center justify-between">
+                                            <span><strong>[${d.tur} - ${d.kapsam}]</strong> ${d.tarih}</span>
+                                            <span class="font-bold text-yks-teal">${d.toplam.toFixed(2)} Net</span>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function downloadJsonBackup() {
+            const data = getActiveUserData();
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                username: currentSession.username,
+                role: currentSession.role,
+                data
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `yks_kocu_${currentSession.username}_${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("JSON yedeği indirildi.");
+        }
+
+        function restoreJsonBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const incoming = parsed.data || parsed;
+                    if (!incoming || typeof incoming !== "object") throw new Error("Geçersiz format");
+                    const normalized = {
+                        ...createEmptyStudentData(),
+                        ...incoming,
+                        hedef: { ...createEmptyStudentData().hedef, ...(incoming.hedef || {}) }
+                    };
+                    saveActiveUserData(normalized);
+                    renderReportAndBackupView(document.getElementById("main-content"));
+                    showToast("JSON verisi geri yüklendi.");
+                } catch (err) {
+                    showToast("JSON dosyası okunamadı.", "⚠️");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ======================================================================
+        //  10. ÖĞRETMEN PANELİ (KAYITLI ÖĞRENCİ & MEZUNLARI GÖRÜNTÜLEME & MESAJ)
+        // ======================================================================
+        function renderTeacherView(container) {
+            const users = getUsersMap();
+            const students = Object.values(users).filter(u => u.role === "ogrenci" || u.role === "mezun");
+
+            if (selectedTeacherStudentUsername && !students.some(s => s.username === selectedTeacherStudentUsername)) {
+                selectedTeacherStudentUsername = null;
+            }
+
+            const selectedStudent = students.find(s => s.username === selectedTeacherStudentUsername) || null;
+
+            container.innerHTML = `
+                <div class="max-w-7xl mx-auto space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-yks-text">👨‍🏫 Öğretmen Takip Paneli</h2>
+                        <p class="text-xs text-yks-muted mt-0.5">Sistemde kayıtlı Öğrenci ve Mezun hesaplarını inceleyebilir ve mesaj gönderebilirsiniz.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Sol: Kayıtlı Öğrenci & Mezun Listesi -->
+                        <div class="lg:col-span-5 bg-yks-card border border-yks-border rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-yks-text">Kayıtlı Öğrenci & Mezunlar</h3>
+                                <span class="text-xs font-bold text-yks-teal">${students.length} Kişi</span>
+                            </div>
+
+                            ${students.length === 0 ? `
+                                <div class="p-6 rounded-xl bg-yks-bg border border-yks-border text-xs text-yks-muted text-center">
+                                    Henüz kayıtlı Öğrenci veya Mezun hesabı bulunmuyor.
+                                </div>
+                            ` : `
+                                <div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+                                    ${students.map(st => {
+                                        const stData = st.data || createEmptyStudentData();
+                                        const stStats = getSummaryStats(stData);
+                                        const isSelected = selectedStudent && selectedStudent.username === st.username;
+                                        return `
+                                            <button type="button" onclick="selectTeacherStudent('${st.username}')" class="w-full text-left p-3.5 rounded-xl border transition ${isSelected ? 'bg-yks-primary/15 border-yks-primary' : 'bg-yks-bg border-yks-border hover:bg-yks-cardAlt'}">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-sm font-bold text-yks-text">${st.fullName}</span>
+                                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${st.role === 'mezun' ? 'bg-yks-orange/20 text-yks-orange' : 'bg-yks-blue/20 text-yks-blue'}">${getRoleLabel(st.role)}</span>
+                                                </div>
+                                                <div class="text-[11px] text-yks-muted mt-1 flex items-center justify-between">
+                                                    <span>@${st.username}</span>
+                                                    <span>${stStats.count} Deneme • ${formatDuration(stStats.totalMins)}</span>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join("")}
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Sağ: Seçilen Öğrencinin Detayları & Mesaj Gönderimi -->
+                        <div class="lg:col-span-7 space-y-4">
+                            ${!selectedStudent ? `
+                                <div class="bg-yks-card border border-yks-border rounded-2xl p-10 text-center text-sm text-yks-muted">
+                                    Detaylarını incelemek için soldaki listeden bir Öğrenci veya Mezun seçin.
+                                </div>
+                            ` : renderTeacherStudentDetailHTML(selectedStudent)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function renderTeacherStudentDetailHTML(student) {
+            const stData = student.data || createEmptyStudentData();
+            const stStats = getSummaryStats(stData);
+            const topWeak = getWeakTopics(null, stData).slice(0, 6);
+            const sentMsgs = getMessagesList().filter(m => m.alici === student.username).reverse();
+
+            return `
+                <div class="bg-yks-card border border-yks-border rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-yks-border pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-yks-text">${student.fullName} <span class="text-xs font-normal text-yks-muted">(@${student.username})</span></h3>
+                            <p class="text-xs text-yks-teal font-semibold">${getRoleLabel(student.role)}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                            <div class="text-[11px] text-yks-muted">Son TYT</div>
+                            <div class="text-base font-bold text-yks-primary mt-0.5">${stStats.lastTyt !== null ? stStats.lastTyt.toFixed(2) : "-"}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                            <div class="text-[11px] text-yks-muted">Son AYT</div>
+                            <div class="text-base font-bold text-yks-blue mt-0.5">${stStats.lastAyt !== null ? stStats.lastAyt.toFixed(2) : "-"}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                            <div class="text-[11px] text-yks-muted">Deneme Sayısı</div>
+                            <div class="text-base font-bold text-yks-orange mt-0.5">${stStats.count}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-yks-bg border border-yks-border">
+                            <div class="text-[11px] text-yks-muted">Çalışma Süresi</div>
+                            <div class="text-base font-bold text-yks-teal mt-0.5">${formatDuration(stStats.totalMins)}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-yks-muted mb-2">Öncelikli Konular</h4>
+                        ${topWeak.length === 0 ? `<p class="text-xs text-yks-muted">Veri yok.</p>` : `
+                            <div class="space-y-1.5 text-xs">
+                                ${topWeak.map(w => `
+                                    <div class="p-2.5 rounded-xl bg-yks-bg border border-yks-border flex items-center justify-between gap-2">
+                                        <span><strong>${w.ders} › ${w.konu}</strong> <span class="text-yks-muted">(${w.reason})</span></span>
+                                        <span class="font-bold text-yks-pink">%${Math.round(w.score * 100)}</span>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        `}
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-yks-muted mb-2">Deneme Geçmişi</h4>
+                        ${(stData.denemeler || []).length === 0 ? `<p class="text-xs text-yks-muted">Henüz deneme girilmemiş.</p>` : `
+                            <div class="space-y-1.5 text-xs max-h-40 overflow-y-auto">
+                                ${[...stData.denemeler].reverse().map(d => `
+                                    <div class="p-2.5 rounded-xl bg-yks-bg border border-yks-border flex items-center justify-between">
+                                        <span>${d.tarih} • <strong>${d.tur}</strong> (${d.kapsam})</span>
+                                        <span class="font-bold text-yks-teal">${d.toplam.toFixed(2)} Net</span>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        `}
+                    </div>
+                </div>
+
+                <!-- Öğrenciye Mesaj Gönder -->
+                <div class="bg-yks-card border border-yks-border rounded-2xl p-5 space-y-3">
+                    <h4 class="text-sm font-bold text-yks-text">📨 ${student.fullName} Adlı Kişiye Mesaj Gönder</h4>
+                    <form onsubmit="sendTeacherMessage(event, '${student.username}')" class="space-y-2.5">
+                        <textarea id="teacher-msg-input" rows="2" required placeholder="Öğrenciye geri bildirim veya çalışma notu yazın..." class="w-full bg-yks-bg border border-yks-border rounded-xl p-3 text-sm text-yks-text focus:outline-none focus:border-yks-primary"></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white text-xs font-bold transition">
+                                Mesaj Gönder
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="pt-2 border-t border-yks-border space-y-2 max-h-44 overflow-y-auto">
+                        ${sentMsgs.length === 0 ? `<p class="text-xs text-yks-muted">Bu kişiye gönderilmiş mesaj yok.</p>` : sentMsgs.map(m => `
+                            <div class="p-2.5 rounded-xl bg-yks-bg border border-yks-border text-xs">
+                                <div class="flex justify-between text-yks-muted text-[10px] mb-1">
+                                    <span>${m.tarih} ${m.saat}</span>
+                                    <span>${m.okundu ? '✓✓ Okundu' : '✓ Gönderildi'}</span>
+                                </div>
+                                <div class="text-yks-text">${m.metin}</div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectTeacherStudent(username) {
+            selectedTeacherStudentUsername = username;
+            renderTeacherView(document.getElementById("main-content"));
+        }
+
+        function sendTeacherMessage(e, targetUsername) {
+            e.preventDefault();
+            const inp = document.getElementById("teacher-msg-input");
+            const text = inp.value.trim();
+            if (!text) return;
+
+            const msgs = getMessagesList();
+            msgs.push({
+                id: Date.now(),
+                gonderen: currentSession.username,
+                gonderenAd: currentSession.fullName,
+                alici: targetUsername,
+                metin: text,
+                tarih: todayISO(),
+                saat: nowTimeStr(),
+                okundu: false
+            });
+            saveMessagesList(msgs);
+            inp.value = "";
+            renderTeacherView(document.getElementById("main-content"));
+            showToast("Mesaj gönderildi.");
+        }
+
+        // ======================================================================
+        //  BAŞLANGIÇ
+        // ======================================================================
+        window.onload = function () {
+            lucide.createIcons();
+            const savedSession = sessionStorage.getItem(SESSION_KEY);
+            if (savedSession) {
+                try {
+                    const parsed = JSON.parse(savedSession);
+                    const users = getUsersMap();
+                    if (parsed && users[parsed.username] && users[parsed.username].role === parsed.role) {
+                        loginWithUser(users[parsed.username]);
+                        return;
+                    }
+                } catch (e) {}
+            }
+            document.getElementById("auth-screen").classList.remove("hidden");
+        };
+    </script>
+</body>
+</html>

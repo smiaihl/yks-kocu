@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI YKS EĞİTİM KOÇU - PRO (v7 Modern Dark Edition)</title>
+    <title>AI YKS Koçu - TYT & AYT Akıllı Takip</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +97,27 @@
             border: 1px solid #334155;
             border-radius: 16px 16px 16px 4px;
         }
+
+        /* Aydınlık Tema (Light Mode) */
+        html:not(.dark) body,
+        html:not(.dark) #auth-screen,
+        html:not(.dark) #app-shell {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        html:not(.dark) .bg-yks-bg { background-color: #f1f5f9 !important; }
+        html:not(.dark) .bg-yks-card { background-color: #ffffff !important; }
+        html:not(.dark) .bg-yks-cardAlt { background-color: #e2e8f0 !important; }
+        html:not(.dark) .text-yks-text { color: #0f172a !important; }
+        html:not(.dark) .text-yks-muted { color: #475569 !important; }
+        html:not(.dark) .border-yks-border { border-color: #cbd5e1 !important; }
+        html:not(.dark) .chat-bubble-coach {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html:not(.dark) ::-webkit-scrollbar-track { background: #f1f5f9; }
+        html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-yks-bg text-yks-text selection:bg-yks-primary selection:text-white">
@@ -108,7 +129,7 @@
                 <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-yks-primary to-yks-primaryDark shadow-lg shadow-yks-primary/25 text-2xl mb-1">
                     🎓
                 </div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-yks-text">AI YKS EĞİTİM KOÇU <span class="text-yks-primary">v7</span></h1>
+                <h1 class="text-2xl font-extrabold tracking-tight text-yks-text">AI YKS Koçu</h1>
                 <p class="text-xs text-yks-muted">TYT & AYT Takip • Açıklanabilir Önceliklendirme • Akıllı Koç</p>
             </div>
 
@@ -171,6 +192,18 @@
                     </button>
                 </form>
 
+                <!-- Canlı Demo Modu -->
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-yks-border"></div>
+                    <span class="shrink-0 mx-3 text-[11px] text-yks-muted">veya</span>
+                    <div class="flex-grow border-t border-yks-border"></div>
+                </div>
+
+                <button type="button" onclick="startDemoMode()" class="w-full py-2.5 rounded-xl bg-yks-teal/15 hover:bg-yks-teal/25 text-yks-teal border border-yks-teal/30 font-bold text-xs transition flex items-center justify-center gap-2">
+                    <span>🚀</span>
+                    <span>Örnek Veriyle Demo İncele (Kayıt Olmadan)</span>
+                </button>
+
                 <div class="text-[11px] text-yks-muted text-center border-t border-yks-border pt-3">
                     Kayıtlı hesaplar ve veriler yalnızca bu tarayıcının <span class="text-yks-text font-medium">localStorage</span> alanında saklanır.
                 </div>
@@ -192,9 +225,9 @@
                     </div>
                     <div>
                         <h1 class="font-bold text-sm sm:text-base tracking-tight text-yks-text leading-none">
-                            AI YKS EĞİTİM KOÇU <span class="text-yks-primary">v7</span>
+                            AI YKS Koçu
                         </h1>
-                        <p id="header-subtitle" class="text-[11px] text-yks-muted mt-0.5 hidden sm:block">Modern Dark Edition</p>
+                        <p id="header-subtitle" class="text-[11px] text-yks-muted mt-0.5 hidden sm:block">TYT & AYT Akıllı Takip</p>
                     </div>
                 </div>
             </div>
@@ -202,12 +235,16 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-yks-bg border border-yks-border text-xs sm:text-sm font-medium">
                     <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-yks-primary/20 text-yks-primary">Öğrenci</span>
-                    <span id="header-user-display" class="text-yks-teal font-semibold"></span>
+                    <span id="header-user-display" class="text-yks-teal font-semibold hidden sm:inline"></span>
                 </div>
+
+                <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Temayı Değiştir" class="p-2 rounded-xl bg-yks-bg border border-yks-border text-yks-text hover:bg-yks-cardAlt transition">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                </button>
 
                 <button type="button" onclick="logoutUser()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yks-red/15 hover:bg-yks-red text-yks-red hover:text-white border border-yks-red/30 text-xs font-semibold transition">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span>Çıkış</span>
+                    <span class="hidden sm:inline">Çıkış</span>
                 </button>
             </div>
         </header>
@@ -226,7 +263,7 @@
                             <span>YKS Hedef Tarih</span>
                             <span class="text-yks-teal">19.06.2027</span>
                         </div>
-                        <p class="text-[11px]">Tüm veriler yerel tarayıcı hafızasında tutulur.</p>
+                        <p class="text-[11px]">Tüm veriler yerel tarayıcı hafızasında tutulur. • v7</p>
                     </div>
                 </div>
             </aside>
@@ -296,8 +333,9 @@
                     </div>
                 </div>
 
-                <div class="bg-yks-bg border border-yks-border rounded-xl overflow-hidden">
-                    <table class="w-full text-left border-collapse">
+                <!-- Mobil uyumlu yatay kaydırmalı tablo -->
+                <div class="bg-yks-bg border border-yks-border rounded-xl overflow-x-auto">
+                    <table class="w-full min-w-[540px] text-left border-collapse">
                         <thead>
                             <tr class="border-b border-yks-border text-[11px] uppercase text-yks-muted bg-yks-cardAlt/50">
                                 <th class="py-2.5 px-4">Ders (Soru)</th>
@@ -486,15 +524,16 @@
         ];
 
         // ======================================================================
-        //  STORAGE ANAHTARLARI & DURUM (HİÇ HAZIR DEMO VERİSİ YOKTUR)
+        //  STORAGE ANAHTARLARI & DURUM
         // ======================================================================
         const USERS_KEY = "yks_v7_users";
         const MESSAGES_KEY = "yks_v7_messages";
         const SESSION_KEY = "yks_v7_session";
+        const THEME_KEY = "yks_v7_theme";
 
-        let authMode = "login"; // 'login' | 'register'
-        let selectedAuthRole = "ogrenci"; // 'ogrenci' | 'mezun' | 'ogretmen'
-        let currentSession = null; // { username, fullName, role }
+        let authMode = "login";
+        let selectedAuthRole = "ogrenci";
+        let currentSession = null;
         let currentTab = "panel";
         let activeCharts = [];
         let pendingQuestion = null;
@@ -575,12 +614,6 @@
             localStorage.setItem(MESSAGES_KEY, JSON.stringify(list));
         }
 
-        function getActiveUserRecord() {
-            if (!currentSession) return null;
-            const users = getUsersMap();
-            return users[currentSession.username] || null;
-        }
-
         function getActiveUserData(username = null) {
             const targetUser = username || (currentSession && currentSession.username);
             if (!targetUser) return createEmptyStudentData();
@@ -610,7 +643,7 @@
         }
 
         // ======================================================================
-        //  GİRİŞ & KAYIT İŞLEMLERİ (3 ROL: OGRENCI, MEZUN, OGRETMEN)
+        //  GİRİŞ & KAYIT İŞLEMLERİ
         // ======================================================================
         function setAuthMode(mode) {
             authMode = mode;
@@ -734,8 +767,8 @@
             document.getElementById("header-user-display").textContent = `${currentSession.fullName} (@${currentSession.username})`;
             document.getElementById("header-subtitle").textContent =
                 currentSession.role === "mezun"
-                    ? "Mezun Yılı Odaklı YKS Planlama & Analiz Sistemi"
-                    : (currentSession.role === "ogretmen" ? "Öğrenci & Mezun Takip Paneli" : "TYT & AYT Takip ve Akıllı Koç Sistemi");
+                    ? "Mezun Yılı Odaklı YKS Planlama"
+                    : (currentSession.role === "ogretmen" ? "Öğrenci & Mezun Takip Paneli" : "TYT & AYT Akıllı Takip");
 
             buildSidebarForRole(currentSession.role);
             if (currentSession.role === "ogretmen") {
@@ -1163,8 +1196,9 @@
 
             const data = getActiveUserData();
             const box = document.getElementById("chart-container");
-            Chart.defaults.color = "#94a3b8";
-            Chart.defaults.borderColor = "#334155";
+            const isDark = document.documentElement.classList.contains("dark");
+            Chart.defaults.color = isDark ? "#94a3b8" : "#475569";
+            Chart.defaults.borderColor = isDark ? "#334155" : "#cbd5e1";
             Chart.defaults.font.family = "'Inter', sans-serif";
 
             if (idx === 0) {
@@ -1377,7 +1411,7 @@
         }
 
         // ======================================================================
-        //  2. DENEME EKLEME (TYT / AYT, 4Y=1D, KONU HATASI -> ÖĞRENME HAFIZASI)
+        //  2. DENEME EKLEME
         // ======================================================================
         function openExamModal() {
             tempTopicErrors = {};
@@ -1543,7 +1577,7 @@
         }
 
         // ======================================================================
-        //  3. HAFTALIK PROGRAM (7x5 TABLO + TAMAMLANDI İŞARETLEME)
+        //  3. HAFTALIK PROGRAM
         // ======================================================================
         function generateWeeklyPlan() {
             const data = getActiveUserData();
@@ -1713,7 +1747,7 @@
         }
 
         // ======================================================================
-        //  4. KONU TAKİBİ (TYT & AYT)
+        //  4. KONU TAKİBİ
         // ======================================================================
         function renderTopicTrackerView(container) {
             const data = getActiveUserData();
@@ -1803,7 +1837,7 @@
         }
 
         // ======================================================================
-        //  5. ÖĞRENME HAFIZASI (1, 3, 7, 14, 30 GÜN ARALIKLI TEKRAR)
+        //  5. ÖĞRENME HAFIZASI
         // ======================================================================
         function renderMemoryView(container) {
             const data = getActiveUserData();
@@ -1918,7 +1952,7 @@
         }
 
         // ======================================================================
-        //  6. SAYAÇ & ODAKLANMA + YÜZEN MİNİ SAYAÇ
+        //  6. SAYAÇ & ODAKLANMA
         // ======================================================================
         function formatTimerClock(sec) {
             const m = Math.floor(sec / 60);
@@ -2136,7 +2170,7 @@
         }
 
         // ======================================================================
-        //  7. AI KOÇ (YEREL MOTOR + İSTEĞE BAĞLI OPENAI API ANAHTARI)
+        //  7. AI KOÇ
         // ======================================================================
         function renderAICoachView(container) {
             const data = getActiveUserData();
@@ -2351,13 +2385,12 @@
         }
 
         // ======================================================================
-        //  8. MESAJLAR (ÖĞRENCİ / MEZUN GELEN KUTUSU)
+        //  8. MESAJLAR
         // ======================================================================
         function renderStudentMessagesView(container) {
             const allMsgs = getMessagesList();
             const myMsgs = allMsgs.filter(m => m.alici === currentSession.username).reverse();
 
-            // Okunmamışları okundu olarak işaretle
             let changed = false;
             allMsgs.forEach(m => {
                 if (m.alici === currentSession.username && !m.okundu) {
@@ -2397,7 +2430,7 @@
         }
 
         // ======================================================================
-        //  9. RAPOR YAZDIR / İNDİR & JSON YEDEK / GERİ YÜKLEME
+        //  9. RAPOR YAZDIR / İNDİR & JSON YEDEK
         // ======================================================================
         function renderReportAndBackupView(container) {
             const data = getActiveUserData();
@@ -2428,7 +2461,7 @@
                     <div id="print-area" class="bg-yks-card border border-yks-border rounded-2xl p-6 space-y-5">
                         <div class="border-b border-yks-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-extrabold text-yks-text">AI YKS EĞİTİM KOÇU — ÖĞRENCİ RAPORU</h3>
+                                <h3 class="text-base font-extrabold text-yks-text">AI YKS KOÇU — ÖĞRENCİ RAPORU</h3>
                                 <p class="text-xs text-yks-muted">${currentSession.fullName} (${getRoleLabel(currentSession.role)}) • Tarih: ${todayISO()}</p>
                             </div>
                         </div>
@@ -2526,7 +2559,7 @@
         }
 
         // ======================================================================
-        //  10. ÖĞRETMEN PANELİ (KAYITLI ÖĞRENCİ & MEZUNLARI GÖRÜNTÜLEME & MESAJ)
+        //  10. ÖĞRETMEN PANELİ
         // ======================================================================
         function renderTeacherView(container) {
             const users = getUsersMap();
@@ -2546,7 +2579,6 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Sol: Kayıtlı Öğrenci & Mezun Listesi -->
                         <div class="lg:col-span-5 bg-yks-card border border-yks-border rounded-2xl p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-sm font-bold text-yks-text">Kayıtlı Öğrenci & Mezunlar</h3>
@@ -2580,7 +2612,6 @@
                             `}
                         </div>
 
-                        <!-- Sağ: Seçilen Öğrencinin Detayları & Mesaj Gönderimi -->
                         <div class="lg:col-span-7 space-y-4">
                             ${!selectedStudent ? `
                                 <div class="bg-yks-card border border-yks-border rounded-2xl p-10 text-center text-sm text-yks-muted">
@@ -2657,7 +2688,6 @@
                     </div>
                 </div>
 
-                <!-- Öğrenciye Mesaj Gönder -->
                 <div class="bg-yks-card border border-yks-border rounded-2xl p-5 space-y-3">
                     <h4 class="text-sm font-bold text-yks-text">📨 ${student.fullName} Adlı Kişiye Mesaj Gönder</h4>
                     <form onsubmit="sendTeacherMessage(event, '${student.username}')" class="space-y-2.5">
@@ -2713,9 +2743,84 @@
         }
 
         // ======================================================================
+        //  TEMA (DARK / LIGHT) & CANLI DEMO MODU
+        // ======================================================================
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            const btn = document.getElementById("theme-toggle-btn");
+            if (theme === "light") {
+                html.classList.remove("dark");
+                if (btn) btn.innerHTML = '<i data-lucide="moon" class="w-4 h-4"></i>';
+            } else {
+                html.classList.add("dark");
+                if (btn) btn.innerHTML = '<i data-lucide="sun" class="w-4 h-4"></i>';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains("dark");
+            const next = isDark ? "light" : "dark";
+            localStorage.setItem(THEME_KEY, next);
+            applyTheme(next);
+            if (currentTab === "panel") {
+                selectChartTab(0);
+            }
+        }
+
+        function startDemoMode() {
+            const demoUsername = "demo_ogrenci";
+            const users = getUsersMap();
+
+            const demoData = {
+                denemeler: [
+                    { tarih: todayISO(-28), tur: "TYT", kapsam: "Tam Sınav", toplam: 62.5, netler: { "TYT Türkçe": 26, "TYT Matematik": 14.5, "TYT Sosyal Bilimler": 12, "TYT Fen Bilimleri": 10 }, konu_hata: { "TYT Matematik": { "Problemler": 4, "Fonksiyonlar": 2 } } },
+                    { tarih: todayISO(-21), tur: "TYT", kapsam: "Tam Sınav", toplam: 68.75, netler: { "TYT Türkçe": 28, "TYT Matematik": 17.75, "TYT Sosyal Bilimler": 13, "TYT Fen Bilimleri": 10 }, konu_hata: { "TYT Türkçe": { "Paragraf": 3 }, "TYT Matematik": { "Problemler": 3 } } },
+                    { tarih: todayISO(-14), tur: "AYT", kapsam: "Tam Sınav", toplam: 41.25, netler: { "AYT Matematik": 20.25, "AYT Fizik": 7, "AYT Kimya": 8, "AYT Biyoloji": 6 }, konu_hata: { "AYT Matematik": { "Trigonometri": 3, "Türev": 2 } } },
+                    { tarih: todayISO(-7), tur: "TYT", kapsam: "Tam Sınav", toplam: 74.5, netler: { "TYT Türkçe": 30, "TYT Matematik": 20.5, "TYT Sosyal Bilimler": 13, "TYT Fen Bilimleri": 11 }, konu_hata: { "TYT Fen Bilimleri": { "Optik ve Dalgalar": 2 } } },
+                    { tarih: todayISO(-3), tur: "AYT", kapsam: "Tam Sınav", toplam: 46.5, netler: { "AYT Matematik": 23.5, "AYT Fizik": 8, "AYT Kimya": 8, "AYT Biyoloji": 7 }, konu_hata: { "AYT Matematik": { "İntegral": 3 } } }
+                ],
+                konular: {
+                    "TYT Türkçe": { "Sözcükte Anlam": 4, "Cümlede Anlam": 4, "Paragraf": 3, "Ses Bilgisi": 3, "Yazım Kuralları": 2 },
+                    "TYT Matematik": { "Temel Kavramlar": 4, "Üslü Sayılar": 4, "Köklü Sayılar": 3, "Problemler": 2, "Fonksiyonlar": 2 },
+                    "AYT Matematik": { "Polinomlar": 3, "Parabol": 3, "Trigonometri": 2, "Limit ve Süreklilik": 2, "Türev": 1, "İntegral": 1 }
+                },
+                calisma: [
+                    { tarih: todayISO(-6), ders: "TYT Matematik", dakika: 120 },
+                    { tarih: todayISO(-5), ders: "TYT Türkçe", dakika: 90 },
+                    { tarih: todayISO(-4), ders: "AYT Matematik", dakika: 150 },
+                    { tarih: todayISO(-3), ders: "AYT Fizik", dakika: 80 },
+                    { tarih: todayISO(-2), ders: "TYT Fen Bilimleri", dakika: 100 },
+                    { tarih: todayISO(-1), ders: "AYT Kimya", dakika: 95 },
+                    { tarih: todayISO(0), ders: "TYT Matematik", dakika: 60 }
+                ],
+                sohbet: [],
+                program_takip: { hafta: getWeekId(), plan: null, yapildi: ["0-0", "0-1", "1-0", "0-4", "1-4", "2-4"] },
+                tekrarlar: [
+                    { ders: "TYT Matematik", konu: "Problemler", olusturma: todayISO(-7), son_tekrar: "", sonraki: todayISO(0), asama: 0, kaynak: "TYT Deneme yanlışı (3)", gecmis: [] },
+                    { ders: "AYT Matematik", konu: "Trigonometri", olusturma: todayISO(-14), son_tekrar: todayISO(-3), sonraki: todayISO(0), asama: 1, kaynak: "AYT Deneme yanlışı (3)", gecmis: [] },
+                    { ders: "TYT Fen Bilimleri", konu: "Optik ve Dalgalar", olusturma: todayISO(-2), son_tekrar: "", sonraki: todayISO(3), asama: 0, kaynak: "TYT Deneme yanlışı (2)", gecmis: [] }
+                ],
+                hedef: { net: 95, ayt_net: 65, sinav_tarihi: SINAV_TARIHI }
+            };
+
+            users[demoUsername] = {
+                username: demoUsername,
+                fullName: "Demo Öğrenci",
+                role: "ogrenci",
+                password: "demo",
+                data: demoData
+            };
+            saveUsersMap(users);
+            loginWithUser(users[demoUsername]);
+            showToast("Canlı Demo modu başlatıldı! Tüm grafikleri inceleyebilirsin.", "🚀");
+        }
+
+        // ======================================================================
         //  BAŞLANGIÇ
         // ======================================================================
         window.onload = function () {
+            applyTheme(localStorage.getItem(THEME_KEY) || "dark");
             lucide.createIcons();
             const savedSession = sessionStorage.getItem(SESSION_KEY);
             if (savedSession) {

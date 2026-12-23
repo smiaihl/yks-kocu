@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI YKS Koçu - TYT & AYT Akıllı Takip</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +47,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         body {
@@ -126,8 +129,8 @@
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-yks-bg">
         <div class="w-full max-w-md space-y-6">
             <div class="text-center space-y-1.5">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-yks-primary to-yks-primaryDark shadow-lg shadow-yks-primary/25 text-2xl mb-1">
-                    🎓
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl overflow-hidden shadow-lg shadow-yks-primary/25 mb-1">
+                    <img src="logo.webp" alt="AI YKS Koçu Logo" class="w-full h-full object-cover">
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-yks-text">AI YKS Koçu</h1>
                 <p class="text-xs text-yks-muted">TYT & AYT Takip • Açıklanabilir Önceliklendirme • Akıllı Koç</p>
@@ -205,7 +208,7 @@
                 </button>
 
                 <div class="text-[11px] text-yks-muted text-center border-t border-yks-border pt-3">
-                    Kayıtlı hesaplar ve veriler yalnızca bu tarayıcının <span class="text-yks-text font-medium">localStorage</span> alanında saklanır.
+                    Kayıtlı hesaplar ve veriler <span class="text-yks-text font-medium">Supabase</span> veritabanı ve yerel hafızada senkronize edilir.
                 </div>
             </div>
         </div>
@@ -220,8 +223,8 @@
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-yks-primary to-yks-primaryDark flex items-center justify-center shadow-lg shadow-yks-primary/20">
-                        <span class="text-lg">🎓</span>
+                    <div class="w-9 h-9 rounded-xl overflow-hidden shadow-lg shadow-yks-primary/20 shrink-0">
+                        <img src="logo.webp" alt="AI YKS Koçu Logo" class="w-full h-full object-cover">
                     </div>
                     <div>
                         <h1 class="font-bold text-sm sm:text-base tracking-tight text-yks-text leading-none">
@@ -263,7 +266,7 @@
                             <span>YKS Hedef Tarih</span>
                             <span class="text-yks-teal">19.06.2027</span>
                         </div>
-                        <p class="text-[11px]">Tüm veriler yerel tarayıcı hafızasında tutulur. • v7</p>
+                        <p class="text-[11px]">Veriler Supabase bulut veritabanında senkronize edilir. • v7</p>
                     </div>
                 </div>
             </aside>
@@ -387,6 +390,13 @@
     </div>
 
     <script>
+        // ======================================================================
+        //  SUPABASE BAĞLANTISI
+        // ======================================================================
+        const SUPABASE_URL = 'https://qdfxbtuvismiydqppoab.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_SztEWZPcNeTrV0gnvG8h9g_u_xMzwwq';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         // ======================================================================
         //  SABİTLER & YKS MÜFREDAT TANIMLARI
         // ======================================================================
@@ -600,6 +610,15 @@
 
         function saveUsersMap(map) {
             localStorage.setItem(USERS_KEY, JSON.stringify(map));
+            Object.values(map).forEach(u => {
+                supabaseClient.from('users').upsert({
+                    username: u.username,
+                    full_name: u.fullName || u.username,
+                    role: u.role,
+                    password: u.password,
+                    data: u.data || {}
+                }).then(() => {});
+            });
         }
 
         function getMessagesList() {
@@ -612,6 +631,53 @@
 
         function saveMessagesList(list) {
             localStorage.setItem(MESSAGES_KEY, JSON.stringify(list));
+            list.forEach(m => {
+                supabaseClient.from('messages').upsert({
+                    id: m.id,
+                    gonderen: m.gonderen,
+                    gonderen_ad: m.gonderenAd,
+                    alici: m.alici,
+                    metin: m.metin,
+                    tarih: m.tarih,
+                    saat: m.saat,
+                    okundu: !!m.okundu
+                }).then(() => {});
+            });
+        }
+
+        async function syncFromSupabase() {
+            try {
+                const { data: uRows } = await supabaseClient.from('users').select('*');
+                if (uRows && uRows.length > 0) {
+                    const map = getUsersMap();
+                    uRows.forEach(r => {
+                        map[r.username] = {
+                            username: r.username,
+                            fullName: r.full_name,
+                            role: r.role,
+                            password: r.password,
+                            data: r.data || createEmptyStudentData()
+                        };
+                    });
+                    localStorage.setItem(USERS_KEY, JSON.stringify(map));
+                }
+                const { data: mRows } = await supabaseClient.from('messages').select('*');
+                if (mRows && mRows.length > 0) {
+                    const list = mRows.map(m => ({
+                        id: m.id,
+                        gonderen: m.gonderen,
+                        gonderenAd: m.gonderen_ad,
+                        alici: m.alici,
+                        metin: m.metin,
+                        tarih: m.tarih,
+                        saat: m.saat,
+                        okundu: m.okundu
+                    }));
+                    localStorage.setItem(MESSAGES_KEY, JSON.stringify(list));
+                }
+            } catch (err) {
+                console.warn('Supabase sync hatası:', err);
+            }
         }
 
         function getActiveUserData(username = null) {
@@ -1901,10 +1967,10 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <button type="button" onclick="completeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-yks-teal hover:bg-yks-teal/80 text-yks-bg font-extrabold text-xs transition">
+                                        <button type="button" onclick="completeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}' )" class="px-4 py-2 rounded-xl bg-yks-teal hover:bg-yks-teal/80 text-yks-bg font-extrabold text-xs transition">
                                             Tekrar Ettim
                                         </button>
-                                        <button type="button" onclick="removeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-yks-red/20 hover:bg-yks-red text-yks-red hover:text-white text-xs font-bold transition">
+                                        <button type="button" onclick="removeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}' )" class="px-3 py-2 rounded-xl bg-yks-red/20 hover:bg-yks-red text-yks-red hover:text-white text-xs font-bold transition">
                                             Kaldır
                                         </button>
                                     </div>
@@ -2819,9 +2885,10 @@
         // ======================================================================
         //  BAŞLANGIÇ
         // ======================================================================
-        window.onload = function () {
+        window.onload = async function () {
             applyTheme(localStorage.getItem(THEME_KEY) || "dark");
             lucide.createIcons();
+            await syncFromSupabase();
             const savedSession = sessionStorage.getItem(SESSION_KEY);
             if (savedSession) {
                 try {
@@ -2838,3 +2905,6 @@
     </script>
 </body>
 </html>
+
+
+

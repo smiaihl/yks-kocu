@@ -44,11 +44,11 @@
     </script>
 
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <!-- Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 
     <style>
         body {
@@ -425,11 +425,17 @@
 
     <script>
         // ======================================================================
-        //  SUPABASE BAĞLANTISI
+        //  SUPABASE BAĞLANTISI (DEFER UYUMLU & GÜVENLİ)
         // ======================================================================
         const SUPABASE_URL = 'https://qdfxbtuvismiydqppoab.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_SztEWZPcNeTrV0gnvG8h9g_u_xMzwwq';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let supabaseClient = null;
+        function getSupabase() {
+            if (!supabaseClient && window.supabase) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+            return supabaseClient;
+        }
 
         // ======================================================================
         //  SABİTLER & YKS MÜFREDAT TANIMLARI
@@ -649,10 +655,10 @@
 
         function getStudentSettings(data) {
             return {
-                alan: "sayisal",       // sayisal | ea | sozel
+                alan: "sayisal",
                 baslangicSaat: "16:00",
-                slotDk: 60,            // Konu bloğu süresi (dk)
-                denemeGunu: 5,         // 5 = Cumartesi, 6 = Pazar
+                slotDk: 60,
+                denemeGunu: 5,
                 ...((data && data.ayarlar) || {})
             };
         }
@@ -691,8 +697,9 @@
         }
 
         function upsertUserToSupabase(u) {
-            if (!u || !u.username || u.username === 'demo_ogrenci') return;
-            supabaseClient.from('users').upsert({
+            const client = getSupabase();
+            if (!client || !u || !u.username || u.username === 'demo_ogrenci') return;
+            client.from('users').upsert({
                 username: u.username,
                 full_name: u.fullName || u.username,
                 role: u.role,
@@ -719,8 +726,9 @@
         }
 
         function upsertMessageToSupabase(m) {
-            if (!m || !m.id || m.gonderen === 'demo_ogrenci' || m.alici === 'demo_ogrenci') return;
-            supabaseClient.from('messages').upsert({
+            const client = getSupabase();
+            if (!client || !m || !m.id || m.gonderen === 'demo_ogrenci' || m.alici === 'demo_ogrenci') return;
+            client.from('messages').upsert({
                 id: m.id,
                 gonderen: m.gonderen,
                 gonderen_ad: m.gonderenAd,
@@ -740,9 +748,11 @@
         }
 
         async function syncFromSupabase() {
+            const client = getSupabase();
+            if (!client) return;
             try {
-                const { data: uRows } = await supabaseClient.from('users').select('*');
-                if (uRows && uRows.length > 0) {
+                const { data: uRows, error: uErr } = await client.from('users').select('*');
+                if (!uErr && uRows && uRows.length > 0) {
                     const map = getUsersMap();
                     uRows.forEach(r => {
                         if (r.username === 'demo_ogrenci') return;
@@ -756,8 +766,8 @@
                     });
                     localStorage.setItem(USERS_KEY, JSON.stringify(map));
                 }
-                const { data: mRows } = await supabaseClient.from('messages').select('*');
-                if (mRows && mRows.length > 0) {
+                const { data: mRows, error: mErr } = await client.from('messages').select('*');
+                if (!mErr && mRows && mRows.length > 0) {
                     const list = mRows.map(m => ({
                         id: m.id,
                         gonderen: m.gonderen,
@@ -771,7 +781,7 @@
                     localStorage.setItem(MESSAGES_KEY, JSON.stringify(list));
                 }
             } catch (err) {
-                console.warn('Supabase sync hatası:', err);
+                // Demo veya bağlantı yokken sessizce yerel veriyle devam et
             }
         }
 
@@ -957,7 +967,7 @@
                 switchTab("panel");
             }
             updateBadges();
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function logoutUser() {
@@ -1255,6 +1265,7 @@
         //  NAVİGASYON KONTROLÜ
         // ======================================================================
         function applyChartThemeDefaults() {
+            if (!window.Chart) return;
             const isDark = document.documentElement.classList.contains("dark");
             Chart.defaults.color = isDark ? "#94a3b8" : "#475569";
             Chart.defaults.borderColor = isDark ? "#334155" : "#cbd5e1";
@@ -1298,7 +1309,7 @@
                 else if (tabName === "mesajlar") renderStudentMessagesView(main);
                 else if (tabName === "rapor") renderReportAndBackupView(main);
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function toggleMobileMenu() {
@@ -1404,7 +1415,7 @@
             const ayar = getStudentSettings(data);
             const allowedAyt = ALAN_AYT[ayar.alan] || AYT_DERSLER;
             const box = document.getElementById("chart-container");
-            if (!box) return;
+            if (!box || !window.Chart) return;
             applyChartThemeDefaults();
 
             if (idx === 0) {
@@ -1634,7 +1645,7 @@
             document.getElementById("exam-date").value = todayISO();
             document.getElementById("exam-modal").classList.remove("hidden");
             renderExamInputs();
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeExamModal() {
@@ -2072,7 +2083,7 @@
                     </div>
                 </div>
             `;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function toggleProgramCell(key) {
@@ -2343,7 +2354,7 @@
                     document.getElementById("mini-timer-toggle").innerHTML = timerState.running
                         ? '<i data-lucide="pause" class="w-4 h-4"></i>'
                         : '<i data-lucide="play" class="w-4 h-4"></i>';
-                    lucide.createIcons();
+                    if (window.lucide) lucide.createIcons();
                 }
             }
         }
@@ -2898,7 +2909,7 @@
                     </div>
                 </div>
             `;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function downloadJsonBackup() {
@@ -3018,7 +3029,7 @@
             } else {
                 renderTeacherOverviewChart(students);
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function renderTeacherStudentDetailHTML(student) {
@@ -3137,7 +3148,7 @@
                 showEmptyCanvasNote("teacher-class-chart", "Henüz kayıtlı öğrenci bulunmuyor.");
                 return;
             }
-            if (!document.getElementById("teacher-class-chart")) return;
+            if (!document.getElementById("teacher-class-chart") || !window.Chart) return;
             applyChartThemeDefaults();
             const labels = students.map(s => s.fullName || s.username);
             const tytVals = students.map(s => getSummaryStats(s.data || createEmptyStudentData()).lastTyt ?? 0);
@@ -3157,6 +3168,7 @@
         }
 
         function renderTeacherStudentCharts(student) {
+            if (!window.Chart) return;
             applyChartThemeDefaults();
             const stData = student.data || createEmptyStudentData();
             const hedef = stData.hedef || { net: 90, ayt_net: 60 };
@@ -3345,12 +3357,11 @@
         }
 
         // ======================================================================
-        //  BAŞLANGIÇ
+        //  BAŞLANGIÇ (HIZLI AÇILIŞ & ARKA PLAN SENKRONİZASYONU)
         // ======================================================================
-        window.onload = async function () {
+        window.onload = function () {
             applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-            lucide.createIcons();
-            await syncFromSupabase();
+            if (window.lucide) lucide.createIcons();
             const savedSession = sessionStorage.getItem(SESSION_KEY);
             if (savedSession) {
                 try {
@@ -3358,6 +3369,7 @@
                     const users = getUsersMap();
                     if (parsed && users[parsed.username] && users[parsed.username].role === parsed.role) {
                         loginWithUser(users[parsed.username]);
+                        syncFromSupabase();
                         return;
                     }
                 } catch (e) {}

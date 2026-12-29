@@ -189,6 +189,15 @@
                         <input type="password" id="auth-password2" placeholder="••••••••" class="w-full bg-yks-bg border border-yks-border rounded-xl px-3.5 py-2.5 text-sm text-yks-text focus:outline-none focus:border-yks-primary">
                     </div>
 
+                    <div id="register-kvkk-group" class="hidden">
+                        <label class="flex items-start gap-2 text-[11px] text-yks-muted leading-snug cursor-pointer">
+                            <input type="checkbox" id="auth-kvkk-consent" class="mt-0.5 rounded border-yks-border bg-yks-bg accent-indigo-500">
+                            <span>
+                                <button type="button" onclick="openKvkkModal()" class="text-yks-blue hover:underline font-semibold">KVKK Aydınlatma Metni</button>’ni okudum ve verilerimin yalnızca uygulama işlevleri kapsamında işlenmesini kabul ediyorum.
+                            </span>
+                        </label>
+                    </div>
+
                     <p id="auth-feedback" class="text-xs text-yks-red font-medium hidden"></p>
 
                     <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white font-bold text-sm shadow-lg shadow-yks-primary/25 transition">
@@ -208,8 +217,11 @@
                     <span>Örnek Veriyle Demo İncele (Kayıt Olmadan)</span>
                 </button>
 
-                <div class="text-[11px] text-yks-muted text-center border-t border-yks-border pt-3">
-                    Kayıtlı hesaplar ve veriler <span class="text-yks-text font-medium">Supabase</span> veritabanı ve yerel hafızada senkronize edilir.
+                <div class="text-[11px] text-yks-muted text-center border-t border-yks-border pt-3 space-y-1.5">
+                    <p>Kayıtlı hesaplar ve veriler <span class="text-yks-text font-medium">Supabase</span> veritabanı ve yerel hafızada senkronize edilir.</p>
+                    <p>
+                        <button type="button" onclick="openKvkkModal()" class="text-yks-blue hover:underline font-medium">KVKK Aydınlatma & Gizlilik</button>
+                    </p>
                 </div>
             </div>
         </div>
@@ -218,35 +230,35 @@
     <!-- ANA UYGULAMA KABUĞU (GİRİŞ SONRASI GÖRÜNÜR) -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col bg-yks-bg text-yks-text">
         <!-- ÜST BAR -->
-        <header class="h-16 bg-yks-card border-b border-yks-border px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
-            <div class="flex items-center gap-3">
-                <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg bg-yks-cardAlt text-yks-text hover:bg-yks-border">
+        <header class="h-16 bg-yks-card border-b border-yks-border px-2.5 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button id="mobile-menu-btn" type="button" class="lg:hidden p-1.5 sm:p-2 rounded-lg bg-yks-cardAlt text-yks-text hover:bg-yks-border shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl overflow-hidden shadow-lg shadow-yks-primary/20 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden shadow-lg shadow-yks-primary/20 shrink-0">
                         <img src="logo.webp" alt="AI YKS Koçu Logo" class="w-full h-full object-cover">
                     </div>
-                    <div>
-                        <h1 class="font-bold text-sm sm:text-base tracking-tight text-yks-text leading-none">
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-xs sm:text-base tracking-tight text-yks-text leading-none truncate">
                             AI YKS Koçu
                         </h1>
-                        <p id="header-subtitle" class="text-[11px] text-yks-muted mt-0.5 hidden sm:block">TYT & AYT Akıllı Takip</p>
+                        <p id="header-subtitle" class="text-[11px] text-yks-muted mt-0.5 hidden sm:block truncate">TYT & AYT Akıllı Takip</p>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-yks-bg border border-yks-border text-xs sm:text-sm font-medium">
-                    <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-yks-primary/20 text-yks-primary">Öğrenci</span>
-                    <span id="header-user-display" class="text-yks-teal font-semibold hidden sm:inline"></span>
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div class="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-yks-bg border border-yks-border text-xs sm:text-sm font-medium max-w-[110px] sm:max-w-none">
+                    <span id="header-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-yks-primary/20 text-yks-primary truncate">Öğrenci</span>
+                    <span id="header-user-display" class="text-yks-teal font-semibold hidden sm:inline truncate max-w-[180px] lg:max-w-[260px]"></span>
                 </div>
 
-                <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Temayı Değiştir" class="p-2 rounded-xl bg-yks-bg border border-yks-border text-yks-text hover:bg-yks-cardAlt transition">
+                <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Temayı Değiştir" class="p-1.5 sm:p-2 rounded-xl bg-yks-bg border border-yks-border text-yks-text hover:bg-yks-cardAlt transition shrink-0">
                     <i data-lucide="sun" class="w-4 h-4"></i>
                 </button>
 
-                <button type="button" onclick="logoutUser()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yks-red/15 hover:bg-yks-red text-yks-red hover:text-white border border-yks-red/30 text-xs font-semibold transition">
+                <button type="button" onclick="logoutUser()" title="Çıkış" class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-yks-red/15 hover:bg-yks-red text-yks-red hover:text-white border border-yks-red/30 text-xs font-semibold transition shrink-0">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Çıkış</span>
                 </button>
@@ -267,7 +279,8 @@
                             <span>YKS Hedef Tarih</span>
                             <span id="sidebar-exam-date" class="text-yks-teal">19.06.2027</span>
                         </div>
-                        <p class="text-[11px]">Veriler Supabase bulut veritabanında senkronize edilir. • v7</p>
+                        <p class="text-[11px]">Veriler Supabase bulut veritabanında senkronize edilir. • v7.1</p>
+                        <button type="button" onclick="openKvkkModal()" class="text-[11px] text-yks-blue hover:underline font-medium">KVKK Aydınlatma & Gizlilik</button>
                     </div>
                 </div>
             </aside>
@@ -380,6 +393,26 @@
                 <div class="mt-4 pt-3 border-t border-yks-border flex justify-end gap-2">
                     <button type="button" onclick="saveTopicErrors()" class="px-5 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-xs font-bold text-white">TAMAM</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KVKK AYDINLATMA VE GİZLİLİK MODALI -->
+    <div id="kvkk-modal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-yks-card border border-yks-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-yks-cardAlt border-b border-yks-border flex items-center justify-between">
+                <h3 class="font-bold text-yks-text text-sm">🔒 KVKK Aydınlatma Metni ve Gizlilik Notu</h3>
+                <button type="button" onclick="closeKvkkModal()" class="text-yks-muted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-yks-muted leading-relaxed max-h-[65vh] overflow-y-auto">
+                <p><strong class="text-yks-text">1. İşlenen Veriler:</strong> Uygulama; yalnızca çalışma takibi ve kişiselleştirilmiş planlama amacıyla kullanıcı adı, ad-soyad (isteğe bağlı takma ad kullanılabilir), rol (öğrenci/mezun/öğretmen), deneme netleri, konu hakimiyeti, tekrar geçmişi, çalışma süreleri ve sohbet mesajlarını işler. E-posta, T.C. kimlik numarası veya telefon numarası talep edilmez.</p>
+                <p><strong class="text-yks-text">2. Saklama ve Senkronizasyon:</strong> Kayıtlı hesap verileri tarayıcınızın yerel belleğinde (<code class="text-yks-text">localStorage</code>) ve bulut senkronizasyonu için Supabase üzerinde saklanır. <em>Demo modu</em> verileri yalnızca tarayıcınızda tutulur ve bulut veritabanına gönderilmez.</p>
+                <p><strong class="text-yks-text">3. Yapay Zekâ İşleme:</strong> Merkezi AI Koç kullanıldığında yalnızca mesaj metniniz ve özet performans bağlamınız (ad-soyad içermez) yanıt üretmek amacıyla API servisine iletilir. Servis kullanılamadığında tüm yanıtlar tamamen tarayıcınız içinde kural tabanlı yerel motorla üretilir.</p>
+                <p><strong class="text-yks-text">4. Veri Hakları ve Yedekleme:</strong> Kullanıcılar verilerini diledikleri zaman <em>Rapor Yazdır / İndir</em> ekranından JSON olarak dışa aktarabilir. Gerçek öğrencilerle yapılacak araştırma veya anket uygulamaları için önceden kurumsal/etik izin ve veli onamı alınması esastır.</p>
+                <p><strong class="text-yks-text">5. Güvenlik Önerisi:</strong> Gerçek/hassas şifrelerinizi tekrar kullanmayınız; canlı kullanımda takma ad veya anonim kullanıcı adı tercih edebilirsiniz.</p>
+            </div>
+            <div class="px-5 py-3 border-t border-yks-border flex justify-end">
+                <button type="button" onclick="closeKvkkModal()" class="px-5 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-xs font-bold text-white">Anladım</button>
             </div>
         </div>
     </div>
@@ -773,12 +806,21 @@
         // ======================================================================
         //  GİRİŞ & KAYIT İŞLEMLERİ
         // ======================================================================
+        function openKvkkModal() {
+            document.getElementById("kvkk-modal")?.classList.remove("hidden");
+            if (window.lucide) lucide.createIcons();
+        }
+        function closeKvkkModal() {
+            document.getElementById("kvkk-modal")?.classList.add("hidden");
+        }
+
         function setAuthMode(mode) {
             authMode = mode;
             const loginBtn = document.getElementById("mode-login-btn");
             const regBtn = document.getElementById("mode-register-btn");
             const nameGrp = document.getElementById("register-name-group");
             const pass2Grp = document.getElementById("register-password2-group");
+            const kvkkGrp = document.getElementById("register-kvkk-group");
             const feedback = document.getElementById("auth-feedback");
             feedback.classList.add("hidden");
 
@@ -787,11 +829,13 @@
                 regBtn.className = "py-2 rounded-lg text-xs font-bold transition text-yks-muted hover:text-yks-text";
                 nameGrp.classList.add("hidden");
                 pass2Grp.classList.add("hidden");
+                if (kvkkGrp) kvkkGrp.classList.add("hidden");
             } else {
                 regBtn.className = "py-2 rounded-lg text-xs font-bold transition bg-yks-primaryDark text-white";
                 loginBtn.className = "py-2 rounded-lg text-xs font-bold transition text-yks-muted hover:text-yks-text";
                 nameGrp.classList.remove("hidden");
                 pass2Grp.classList.remove("hidden");
+                if (kvkkGrp) kvkkGrp.classList.remove("hidden");
             }
             updateAuthSubmitLabel();
         }
@@ -845,6 +889,11 @@
             const users = getUsersMap();
 
             if (authMode === "register") {
+                const kvkkAccepted = document.getElementById("auth-kvkk-consent")?.checked;
+                if (!kvkkAccepted) {
+                    showAuthError("Kayıt olmak için KVKK Aydınlatma Metni onay kutusunu işaretlemelisiniz.");
+                    return;
+                }
                 if (users[username]) {
                     showAuthError("Bu kullanıcı adı zaten kayıtlı.");
                     return;
@@ -917,8 +966,16 @@
             timerState.startedOnce = false;
             updateMiniTimerVisibility();
 
+            const wasDemo = currentSession && currentSession.username === "demo_ogrenci";
             currentSession = null;
             sessionStorage.removeItem(SESSION_KEY);
+            if (wasDemo) {
+                const users = getUsersMap();
+                if (users["demo_ogrenci"]) {
+                    delete users["demo_ogrenci"];
+                    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                }
+            }
             document.getElementById("app-shell").classList.add("hidden");
             document.getElementById("auth-screen").classList.remove("hidden");
         }
@@ -1051,7 +1108,8 @@
             const { totalErrors, repeatCount, n } = getTopicErrorStats(d);
             const maxErr = Object.values(totalErrors).length > 0 ? Math.max(...Object.values(totalErrors)) : 0;
             const targetSubjects = tur === "TYT" ? TYT_KONULAR : (tur === "AYT" ? AYT_KONULAR : KONULAR);
-            const today = new Date(todayISO());
+            const [ty, tm, td] = todayISO().split("-").map(Number);
+            const todayMs = new Date(ty, tm - 1, td).getTime();
 
             const repMap = {};
             (d.tekrarlar || []).forEach(x => { repMap[`${x.ders}|||${x.konu}`] = x; });
@@ -1070,7 +1128,9 @@
                     const repRecord = repMap[key];
                     let delayPenalty = 0.0;
                     if (repRecord && repRecord.sonraki) {
-                        const delayedDays = Math.floor((today - new Date(repRecord.sonraki)) / (1000 * 60 * 60 * 24));
+                        const parts = String(repRecord.sonraki).split("-").map(Number);
+                        const dueMs = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]).getTime() : new Date(repRecord.sonraki).getTime();
+                        const delayedDays = Math.floor((todayMs - dueMs) / (1000 * 60 * 60 * 24));
                         if (delayedDays >= 0) {
                             delayPenalty = Math.min(1.0, (delayedDays + 1) / 7.0);
                             reasons.push(delayedDays > 0 ? `Tekrar gecikmesi (${delayedDays} gün)` : "Bugün tekrar günü");
@@ -1267,7 +1327,7 @@
                                 <div class="text-xs font-bold uppercase tracking-wider text-yks-blue mb-0.5">
                                     💬 ${isGrad ? "Mezun Koçu Rehberliği" : "Koçun Diyor Ki"}
                                 </div>
-                                <p class="text-sm text-yks-text leading-relaxed">${analysis.join(" ")}</p>
+                                <p class="text-sm text-yks-text leading-relaxed">${escapeHtml(analysis.join(" "))}</p>
                             </div>
                         </div>
                         <button type="button" onclick="switchTab('ai')" class="shrink-0 px-4 py-2 rounded-xl bg-yks-primary hover:bg-yks-primaryDark text-white text-xs font-bold transition flex items-center gap-1.5">
@@ -1306,7 +1366,7 @@
                         <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
                             <div class="text-xs text-yks-muted font-medium">Sınava Kalan</div>
                             <div class="text-xl font-extrabold text-yks-text mt-1">${o.remDays > 0 ? `${o.remDays} gün` : "0 gün"}</div>
-                            <div class="text-[11px] text-yks-muted mt-1">${data.hedef.sinav_tarihi}</div>
+                            <div class="text-[11px] text-yks-muted mt-1">${escapeHtml(data.hedef.sinav_tarihi || SINAV_TARIHI)}</div>
                         </div>
                         <div class="bg-yks-card border border-yks-border rounded-2xl p-4">
                             <div class="text-xs text-yks-muted font-medium">Toplam Çalışma</div>
@@ -1363,61 +1423,69 @@
                 const tytData = (data.denemeler || []).filter(d => (d.tur || "TYT") === "TYT");
                 const aytData = (data.denemeler || []).filter(d => d.tur === "AYT");
 
-                activeCharts.push(new Chart(document.getElementById("chart-tyt-prog"), {
-                    type: "line",
-                    data: {
-                        labels: tytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
-                        datasets: [
-                            {
-                                label: "TYT Net",
-                                data: tytData.map(d => d.toplam),
-                                borderColor: "#6c63ff",
-                                backgroundColor: "rgba(108, 99, 255, 0.18)",
-                                fill: true,
-                                tension: 0.3,
-                                borderWidth: 3,
-                                pointRadius: 4
-                            },
-                            {
-                                label: `Hedef (${data.hedef.net})`,
-                                data: tytData.map(() => data.hedef.net),
-                                borderColor: "#fb923c",
-                                borderDash: [6, 6],
-                                borderWidth: 2,
-                                pointRadius: 0
-                            }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 120 } } }
-                }));
+                if (tytData.length === 0) {
+                    showEmptyCanvasNote("chart-tyt-prog", "Henüz TYT denemesi eklenmedi.");
+                } else {
+                    activeCharts.push(new Chart(document.getElementById("chart-tyt-prog"), {
+                        type: "line",
+                        data: {
+                            labels: tytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
+                            datasets: [
+                                {
+                                    label: "TYT Net",
+                                    data: tytData.map(d => d.toplam),
+                                    borderColor: "#6c63ff",
+                                    backgroundColor: "rgba(108, 99, 255, 0.18)",
+                                    fill: true,
+                                    tension: 0.3,
+                                    borderWidth: 3,
+                                    pointRadius: 4
+                                },
+                                {
+                                    label: `Hedef (${data.hedef.net})`,
+                                    data: tytData.map(() => data.hedef.net),
+                                    borderColor: "#fb923c",
+                                    borderDash: [6, 6],
+                                    borderWidth: 2,
+                                    pointRadius: 0
+                                }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 120 } } }
+                    }));
+                }
 
-                activeCharts.push(new Chart(document.getElementById("chart-ayt-prog"), {
-                    type: "line",
-                    data: {
-                        labels: aytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
-                        datasets: [
-                            {
-                                label: "AYT Net",
-                                data: aytData.map(d => d.toplam),
-                                borderColor: "#38bdf8",
-                                backgroundColor: "rgba(56, 189, 248, 0.18)",
-                                fill: true,
-                                tension: 0.3,
-                                borderWidth: 3,
-                                pointRadius: 4
-                            },
-                            {
-                                label: `Hedef (${data.hedef.ayt_net})`,
-                                data: aytData.map(() => data.hedef.ayt_net),
-                                borderColor: "#fb923c",
-                                borderDash: [6, 6],
-                                borderWidth: 2,
-                                pointRadius: 0
-                            }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 80 } } }
-                }));
+                if (aytData.length === 0) {
+                    showEmptyCanvasNote("chart-ayt-prog", "Henüz AYT denemesi eklenmedi.");
+                } else {
+                    activeCharts.push(new Chart(document.getElementById("chart-ayt-prog"), {
+                        type: "line",
+                        data: {
+                            labels: aytData.map((d, i) => d.tarih ? d.tarih.slice(5) : `#${i + 1}`),
+                            datasets: [
+                                {
+                                    label: "AYT Net",
+                                    data: aytData.map(d => d.toplam),
+                                    borderColor: "#38bdf8",
+                                    backgroundColor: "rgba(56, 189, 248, 0.18)",
+                                    fill: true,
+                                    tension: 0.3,
+                                    borderWidth: 3,
+                                    pointRadius: 4
+                                },
+                                {
+                                    label: `Hedef (${data.hedef.ayt_net})`,
+                                    data: aytData.map(() => data.hedef.ayt_net),
+                                    borderColor: "#fb923c",
+                                    borderDash: [6, 6],
+                                    borderWidth: 2,
+                                    pointRadius: 0
+                                }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 80 } } }
+                    }));
+                }
             } else if (idx === 1) {
                 box.innerHTML = `
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1486,19 +1554,23 @@
                     values14.push(sum);
                 }
 
-                activeCharts.push(new Chart(document.getElementById("chart-study-14"), {
-                    type: "bar",
-                    data: {
-                        labels: labels14,
-                        datasets: [{
-                            label: "Dakika",
-                            data: values14,
-                            backgroundColor: values14.map((_, i) => i === 13 ? "#6c63ff" : "#2dd4bf"),
-                            borderRadius: 6
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                }));
+                if (values14.every(v => v === 0)) {
+                    showEmptyCanvasNote("chart-study-14", "Son 14 günde kayıtlı çalışma süresi yok.");
+                } else {
+                    activeCharts.push(new Chart(document.getElementById("chart-study-14"), {
+                        type: "bar",
+                        data: {
+                            labels: labels14,
+                            datasets: [{
+                                label: "Dakika",
+                                data: values14,
+                                backgroundColor: values14.map((_, i) => i === 13 ? "#6c63ff" : "#2dd4bf"),
+                                borderRadius: 6
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    }));
+                }
             } else if (idx === 3) {
                 const alanLabels = { sayisal: "Sayısal", ea: "Eşit Ağırlık", sozel: "Sözel" };
                 box.innerHTML = `
@@ -1515,19 +1587,23 @@
                     return Math.round((sum / (topics.length * 4)) * 100);
                 });
 
-                activeCharts.push(new Chart(document.getElementById("chart-mastery"), {
-                    type: "bar",
-                    data: {
-                        labels: labelsM,
-                        datasets: [{
-                            label: "Hakimiyet (%)",
-                            data: valsM,
-                            backgroundColor: valsM.map(v => v < 35 ? "#f43f5e" : (v < 65 ? "#fb923c" : "#6c63ff")),
-                            borderRadius: 6
-                        }]
-                    },
-                    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100 } } }
-                }));
+                if (valsM.every(v => v === 0)) {
+                    showEmptyCanvasNote("chart-mastery", "Henüz konu seviyesi işaretlenmedi.");
+                } else {
+                    activeCharts.push(new Chart(document.getElementById("chart-mastery"), {
+                        type: "bar",
+                        data: {
+                            labels: labelsM,
+                            datasets: [{
+                                label: "Hakimiyet (%)",
+                                data: valsM,
+                                backgroundColor: valsM.map(v => v < 35 ? "#f43f5e" : (v < 65 ? "#fb923c" : "#6c63ff")),
+                                borderRadius: 6
+                            }]
+                        },
+                        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100 } } }
+                    }));
+                }
             }
         }
 
@@ -2067,8 +2143,8 @@
                                     <span class="text-sm font-medium text-yks-text">${konu}</span>
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         ${SEVIYELER.map((sLabel, idx) => `
-                                            <button type="button" onclick="setTopicLevel('${selectedTopicSubject}', '${konu.replace(/'/g, "\\'")}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${lvl === idx ? badgeColors[idx] : 'bg-yks-bg/50 text-yks-muted border-transparent hover:border-yks-border'}">
-                                                ${sLabel}
+                                            <button type="button" onclick="setTopicLevel('${escapeHtml(escapeJsSingle(selectedTopicSubject))}', '${escapeHtml(escapeJsSingle(konu))}', ${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${lvl === idx ? badgeColors[idx] : 'bg-yks-bg/50 text-yks-muted border-transparent hover:border-yks-border'}">
+                                                ${escapeHtml(sLabel)}
                                             </button>
                                         `).join("")}
                                     </div>
@@ -2159,17 +2235,17 @@
                                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isDue ? 'bg-yks-pink text-yks-bg' : 'bg-yks-cardAlt text-yks-blue'}">
                                                 ${isDue ? 'BUGÜN TEKRARLA' : `Sonraki: ${item.sonraki}`}
                                             </span>
-                                            <span class="text-sm font-bold text-yks-text">${item.ders} › ${item.konu}</span>
+                                            <span class="text-sm font-bold text-yks-text">${escapeHtml(item.ders)} › ${escapeHtml(item.konu)}</span>
                                         </div>
                                         <div class="text-xs text-yks-muted mt-1">
-                                            Aşama: <strong class="text-yks-text">${stageIdx + 1}/5</strong> (Sonraki aralık: ${TEKRAR_ARALIKLARI[stageIdx]} gün) • ${item.kaynak || ""}
+                                            Aşama: <strong class="text-yks-text">${stageIdx + 1}/5</strong> (Sonraki aralık: ${TEKRAR_ARALIKLARI[stageIdx]} gün) • ${escapeHtml(item.kaynak || "")}
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <button type="button" onclick="completeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}' )" class="px-4 py-2 rounded-xl bg-yks-teal hover:bg-yks-teal/80 text-yks-bg font-extrabold text-xs transition">
+                                        <button type="button" onclick="completeRepetition('${escapeHtml(escapeJsSingle(item.ders))}', '${escapeHtml(escapeJsSingle(item.konu))}')" class="px-4 py-2 rounded-xl bg-yks-teal hover:bg-yks-teal/80 text-yks-bg font-extrabold text-xs transition">
                                             Tekrar Ettim
                                         </button>
-                                        <button type="button" onclick="removeRepetition('${item.ders}', '${item.konu.replace(/'/g, "\\'")}' )" class="px-3 py-2 rounded-xl bg-yks-red/20 hover:bg-yks-red text-yks-red hover:text-white text-xs font-bold transition">
+                                        <button type="button" onclick="removeRepetition('${escapeHtml(escapeJsSingle(item.ders))}', '${escapeHtml(escapeJsSingle(item.konu))}')" class="px-3 py-2 rounded-xl bg-yks-red/20 hover:bg-yks-red text-yks-red hover:text-white text-xs font-bold transition">
                                             Kaldır
                                         </button>
                                     </div>
@@ -2203,6 +2279,8 @@
             item.son_tekrar = todayISO();
             item.sonraki = todayISO(nextDays);
             item.asama = Math.min(stage + 1, TEKRAR_ARALIKLARI.length - 1);
+            item.gecmis = Array.isArray(item.gecmis) ? item.gecmis : [];
+            item.gecmis.push({ tarih: todayISO(), asama: stage + 1, aralik_gun: nextDays });
             saveActiveUserData(data);
             renderMemoryView(document.getElementById("main-content"));
             showToast(`Bir sonraki tekrar ${nextDays} gün sonraya (${item.sonraki}) planlandı.`);
@@ -2463,8 +2541,8 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="setOpenAIKey()" class="px-3 py-1.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-xs font-semibold text-yks-text">
-                                🔑 API Anahtarı
+                            <button type="button" onclick="setOpenAIKey()" title="İsteğe bağlı kişisel test API anahtarı (yalnızca bu oturumda tutulur)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-yks-cardAlt hover:bg-yks-border text-[11px] font-semibold text-yks-muted hover:text-yks-text">
+                                ⚙️ Gelişmiş (API)
                             </button>
                             <button type="button" onclick="clearChatHistory()" title="Sohbeti Temizle" class="p-2 rounded-xl bg-yks-cardAlt hover:bg-yks-red/20 text-yks-muted hover:text-yks-red transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -2566,8 +2644,17 @@
                             usedServerAI = true;
                             statusText = "AI Koç aktif (Bulut)";
                         }
+                    } else {
+                        const errJson = await resp.json().catch(() => ({}));
+                        console.warn("/api/coach yanıt vermedi:", resp.status, errJson.error || "");
+                        statusText = resp.status === 503
+                            ? "Yerel Koç Motoru aktif (çevrimdışı/yedek mod)"
+                            : "Yerel Koç Motoru aktif (yedek mod)";
                     }
-                } catch (err) {}
+                } catch (err) {
+                    console.warn("/api/coach bağlantı hatası:", err);
+                    statusText = "Yerel Koç Motoru aktif (çevrimdışı/yedek mod)";
+                }
 
                 if (!usedServerAI && openaiKey) {
                     try {
@@ -2665,11 +2752,11 @@
         }
 
         function setOpenAIKey() {
-            const val = prompt("Oturum içi OpenAI API anahtarı (isteğe bağlı):", openaiKey);
+            const val = prompt("İsteğe bağlı kişisel test OpenAI API anahtarı (kaydedilmez, yalnızca bu sekme oturumunda tutulur):", openaiKey);
             if (val !== null) {
                 openaiKey = val.trim();
                 renderAICoachView(document.getElementById("main-content"));
-                showToast(openaiKey ? "OpenAI API anahtarı ayarlandı." : "Yerel motor kullanılıyor.");
+                showToast(openaiKey ? "Oturumluk test anahtarı ayarlandı." : "Yerel Koç Motoru kullanılıyor.");
             }
         }
 
@@ -2760,7 +2847,7 @@
                         <div class="border-b border-yks-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-base font-extrabold text-yks-text">AI YKS KOÇU — ÖĞRENCİ RAPORU</h3>
-                                <p class="text-xs text-yks-muted">${currentSession.fullName} (${getRoleLabel(currentSession.role)}) • Tarih: ${todayISO()}</p>
+                                <p class="text-xs text-yks-muted">${escapeHtml(currentSession.fullName)} (${getRoleLabel(currentSession.role)}) • Tarih: ${todayISO()}</p>
                             </div>
                         </div>
 

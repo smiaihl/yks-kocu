@@ -1,8 +1,8 @@
 // Vercel Serverless Function: /api/coach
 // Ortam değişkeni (Vercel → Settings → Environment Variables):
-//   GEMINI_API_KEY = <kendi Google AI Studio API anahtarınız>
+//   GROQ_API_KEY = <kendi Groq API anahtarınız (gsk_...)>
 // İsteğe bağlı:
-//   GEMINI_MODEL = gemini-2.5-flash (varsayılan)
+//   GROQ_MODEL = llama-3.3-70b-versatile (varsayılan)
 // Not: Ortam değişkeni eklendikten veya değiştirildikten sonra projeyi "Redeploy" etmelisiniz.
 
 module.exports = async (req, res) => {
@@ -17,11 +17,11 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Sadece POST isteği desteklenir." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
       fallback: true,
-      error: "Merkezi AI servisi henüz yapılandırılmadı (GEMINI_API_KEY eksik). Yerel Koç Motoru kullanılacak."
+      error: "Merkezi AI servisi henüz yapılandırılmadı (GROQ_API_KEY eksik). Yerel Koç Motoru kullanılacak."
     });
   }
 
@@ -44,48 +44,37 @@ module.exports = async (req, res) => {
     }
 
     const cut = (s, n) => String(s || "").slice(0, n);
-    const contents = Array.isArray(history)
+    const recent = Array.isArray(history)
       ? history
           .slice(-8)
           .filter(m => m && typeof m.metin === "string" && m.metin.trim())
           .map(m => ({
-            role: m.rol === "user" ? "user" : "model",
-            parts: [{ text: cut(m.metin, 2000) }]
+            role: m.rol === "user" ? "user" : "assistant",
+            content: cut(m.metin, 2000)
           }))
       : [];
-
-    contents.push({
-      role: "user",
-      parts: [{ text: cut(cleanMessage, 2000) }]
-    });
-
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     let r;
     try {
-      r = await fetch(endpoint, {
+      r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
         },
         signal: controller.signal,
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [
-              {
-                text: cut(context, 3000) || "Sen samimi ve net cevap veren bir AI YKS eğitim koçusun."
-              }
-            ]
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 450
-          }
+          model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          max_tokens: 450,
+          temperature: 0.6,
+          messages: [
+            { role: "system", content: cut(context, 3000) || "Sen samimi ve net cevap veren bir AI YKS eğitim koçusun." },
+            ...recent,
+            { role: "user", content: cut(cleanMessage, 2000) }
+          ]
         })
       });
     } finally {
@@ -100,11 +89,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    const reply = data.candidates?.[0]?.content?.parts
-      ?.map(p => p.text || "")
-      .join("")
-      .trim();
-
+    const reply = data.choices?.[0]?.message?.content?.trim();
     if (!reply) {
       return res.status(502).json({ fallback: true, error: "Boş yanıt alındı." });
     }

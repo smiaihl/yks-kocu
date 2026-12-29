@@ -1,34 +1,103 @@
+// Vercel Serverless Function: /api/coach
+// Ortam değişkeni (Vercel → Settings → Environment Variables):
+//   OPENAI_API_KEY = <kendi OpenAI API anahtarınız>
+// Not: Ortam değişkeni eklendikten veya değiştirildikten sonra projeyi "Redeploy" etmelisiniz.
+
 module.exports = async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ error: "Sadece POST desteklenir." });
+  res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Sadece POST isteği desteklenir." });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return res.status(500).json({ error: "OPENAI_API_KEY tanımlı değil." });
+  if (!apiKey) {
+    return res.status(503).json({
+      fallback: true,
+      error: "Merkezi AI servisi henüz yapılandırılmadı (OPENAI_API_KEY eksik). Yerel Koç Motoru kullanılacak."
+    });
+  }
+
   try {
-    const { message, context, history } = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    if (!message) return res.status(400).json({ error: "Mesaj boş." });
+    let body = {};
+    if (typeof req.body === "string") {
+      try {
+        body = JSON.parse(req.body);
+      } catch {
+        return res.status(400).json({ error: "Geçersiz JSON gövdesi." });
+      }
+    } else if (req.body && typeof req.body === "object") {
+      body = req.body;
+    }
+
+    const { message, context, history } = body;
+    const cleanMessage = String(message || "").trim();
+    if (!cleanMessage) {
+      return res.status(400).json({ error: "Mesaj boş olamaz." });
+    }
+
     const cut = (s, n) => String(s || "").slice(0, n);
     const recent = Array.isArray(history)
-      ? history.slice(-8).map(m => ({ role: m?.rol === "user" ? "user" : "assistant", content: cut(m?.metin, 2000) }))
+      ? history
+          .slice(-8)
+          .filter(m => m && typeof m.metin === "string" && m.metin.trim())
+          .map(m => ({
+            role: m.rol === "user" ? "user" : "assistant",
+            content: cut(m.metin, 2000)
+          }))
       : [];
-    const r = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        max_tokens: 450,
-        messages: [
-          { role: "system", content: cut(context, 3000) || "Sen bir AI YKS koçusun." },
-          ...recent,
-          { role: "user", content: cut(message, 2000) }
-        ]
-      })
-    });
-    const data = await r.json();
-    if (!r.ok) return res.status(r.status).json({ error: data.error?.message || "API hatası" });
-    return res.status(200).json({ reply: data.choices?.[0]?.message?.content || "Yanıt alınamadı." });
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+    let r;
+    try {
+      r = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+          max_tokens: 450,
+          temperature: 0.6,
+          messages: [
+            { role: "system", content: cut(context, 3000) || "Sen samimi ve net cevap veren bir AI YKS eğitim koçusun." },
+            ...recent,
+            { role: "user", content: cut(cleanMessage, 2000) }
+          ]
+        })
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      return res.status(r.status >= 400 && r.status < 600 ? r.status : 502).json({
+        fallback: true,
+        error: data.error?.message || "Yapay zekâ servisinden yanıt alınamadı."
+      });
+    }
+
+    const reply = data.choices?.[0]?.message?.content?.trim();
+    if (!reply) {
+      return res.status(502).json({ fallback: true, error: "Boş yanıt alındı." });
+    }
+
+    return res.status(200).json({ reply });
   } catch (e) {
-    return res.status(500).json({ error: e.message || "Sunucu hatası" });
+    const isTimeout = e && e.name === "AbortError";
+    return res.status(isTimeout ? 504 : 500).json({
+      fallback: true,
+      error: isTimeout ? "AI servisi zaman aşımına uğradı." : "Sunucu hatası oluştu."
+    });
   }
 };
